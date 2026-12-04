@@ -225,4 +225,10 @@
     <string name="about">Acerca de</string>
     <string name="source_code">Código fuente en GitHub</string>
     <string name="about_text">Versión %1$s. Software libre bajo la GNU GPL v3. Sin anuncios, sin rastreo, sin acceso a internet.\n© 2026 Kirill Semenchenko. Fuente: Unbounded, SIL Open Font License.</string>
+    <string name="away_switch">Lejos de mis códigos: agitar</string>
+    <string name="away_hint">A más de 1 km de todos tus códigos, esta alarma se apaga agitando. El lugar de un código es donde apagó una alarma por primera vez. La ubicación se mira una vez cuando suena la alarma y no sale del teléfono.</string>
+    <string name="away_no_location">Sin acceso a la ubicación: esta alarma sigue siendo de código QR.</string>
+    <string name="away_from_codes">Estás a más de 1 km de tus códigos. Basta con agitar.</string>
+    <string name="code_placed">Lugar guardado</string>
+    <string name="forget_place">Olvidar el lugar</string>
 </resources>

@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -115,6 +116,14 @@ fun QrScreen(onBack: () -> Unit) {
                 Column(Modifier.fillMaxWidth().card()) {
                     Text(code.name, style = Type.title, color = p.ink)
                     Hint(stringResource(if (code.generated) R.string.code_generated else R.string.code_registered))
+                    if (code.lat != null) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Hint(stringResource(R.string.code_placed), Modifier.weight(1f))
+                            TextButton(onClick = { scope.launch { c.db.qrCodes().forgetPlace(code.id) } }) {
+                                Text(stringResource(R.string.forget_place))
+                            }
+                        }
+                    }
                     Row(Modifier.padding(top = 8.dp)) {
                         if (code.generated) {
                             TextButton(onClick = { scope.launch { printCode(context, code) } }) { Text(stringResource(R.string.print)) }

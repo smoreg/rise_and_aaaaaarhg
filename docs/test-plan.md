@@ -83,6 +83,10 @@ and the notification `ringing` exists without action buttons (`dumpsys notificat
 | D3 | Delete a code | Removed. |
 | D4 | Delete the last code while a QR alarm is enabled | Blocked with the explanation. |
 | D5 | Print from the list later | Print dialog again with the same code. |
+| D6 | "Far from my codes — shake instead" on a QR alarm, location not granted | Turning it on asks for location. Denied: stays off. Granted only "approximate": on (far trips still work, 1 km does not). Permission revoked later: red "No access to location" under the switch, the alarm rings as plain QR. |
+| D7 | Code place *(emu: `adb emu geo fix 44.7980 41.7010`)* | Alarm with the option rings, scan a code: the list shows "Place remembered" for it. Scanning it again elsewhere does not move the place. "Forget place" clears it; the next scan sets it again. |
+| D8 | Far from codes *(emu: `geo fix` 5 km away, e.g. `adb emu geo fix 44.7980 41.7460`)* | The alarm opens as QR, turns into a shake at level Aaaagh within ~30 s with "You are more than 1 km from your codes"; completing dismisses. Within 1 km, location off, no codes with a place, or no fix within 30 s: stays QR. |
+| D9 | Upgrade from a build without places (DB v3 → v4) | Alarms and codes survive; codes have no place; the option is off on every alarm. |
 
 ## E. Health and settings
 

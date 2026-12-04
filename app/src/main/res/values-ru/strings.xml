@@ -231,4 +231,10 @@
     <string name="about">О приложении</string>
     <string name="source_code">Исходный код на GitHub</string>
     <string name="about_text">Версия %1$s. Свободная программа под GNU GPL v3. Без рекламы, без трекинга, без доступа в интернет.\n© 2026 Kirill Semenchenko. Шрифт: Unbounded, SIL Open Font License.</string>
+    <string name="away_switch">Далеко от кодов — тряской</string>
+    <string name="away_hint">Дальше 1 км от всех кодов будильник выключается тряской. Место кода — там, где он впервые выключил будильник. Геопозицию телефон смотрит один раз, когда звонит будильник, и никуда не отправляет.</string>
+    <string name="away_no_location">Нет доступа к геопозиции — будильник останется обычным QR.</string>
+    <string name="away_from_codes">Ты дальше километра от своих кодов — хватит тряски.</string>
+    <string name="code_placed">Место запомнено</string>
+    <string name="forget_place">Забыть место</string>
 </resources>

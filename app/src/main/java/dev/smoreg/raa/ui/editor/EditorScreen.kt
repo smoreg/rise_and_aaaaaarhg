@@ -76,6 +76,8 @@ import dev.smoreg.raa.data.Sound
 import dev.smoreg.raa.data.Station
 import dev.smoreg.raa.data.Stations
 import dev.smoreg.raa.data.dayBit
+import dev.smoreg.raa.mission.LOCATION_PERMISSIONS
+import dev.smoreg.raa.mission.hasLocationPermission
 import dev.smoreg.raa.ui.Choice
 import dev.smoreg.raa.ui.Hint
 import dev.smoreg.raa.ui.LabeledSwitch
@@ -237,8 +239,11 @@ private fun DismissSection(a: Alarm, edit: ((Alarm) -> Alarm) -> Unit) {
         Selectable(stringResource(texts.first), texts.second, a.dismissMode == mode) { edit { it.copy(dismissMode = mode) } }
     }
     when (a.dismissMode) {
-        DismissMode.QR -> Stepper(stringResource(R.string.quiet_minutes, a.quietMinutes), a.quietMinutes, 1..5) { v ->
-            edit { it.copy(quietMinutes = v) }
+        DismissMode.QR -> {
+            Stepper(stringResource(R.string.quiet_minutes, a.quietMinutes), a.quietMinutes, 1..5) { v ->
+                edit { it.copy(quietMinutes = v) }
+            }
+            AwaySwitch(a, edit)
         }
         DismissMode.MIRROR -> Stepper(stringResource(R.string.quiet_minutes_mirror, a.quietMinutes), a.quietMinutes, 1..5) { v ->
             edit { it.copy(quietMinutes = v) }
@@ -256,6 +261,22 @@ private fun DismissSection(a: Alarm, edit: ((Alarm) -> Alarm) -> Unit) {
         }
     }
     if (creating) CreateCodeFlow(onDismiss = { creating = false })
+}
+
+/** Location is asked for only here, when the switch goes on; without it the alarm stays plain QR. */
+@Composable
+private fun AwaySwitch(a: Alarm, edit: ((Alarm) -> Alarm) -> Unit) {
+    val context = LocalContext.current
+    var granted by remember { mutableStateOf(hasLocationPermission(context)) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        granted = result.values.any { it }
+        if (granted) edit { it.copy(shakeWhenAway = true) }
+    }
+    LabeledSwitch(stringResource(R.string.away_switch), a.shakeWhenAway) { on ->
+        if (on && !granted) ask.launch(LOCATION_PERMISSIONS) else edit { it.copy(shakeWhenAway = on) }
+    }
+    Hint(stringResource(R.string.away_hint))
+    if (a.shakeWhenAway && !granted) Hint(stringResource(R.string.away_no_location), Modifier.padding(top = 8.dp), LocalPalette.current.scream)
 }
 
 @Composable

@@ -224,4 +224,10 @@
     <string name="about">About</string>
     <string name="source_code">Source code on GitHub</string>
     <string name="about_text">Version %1$s. Free software under the GNU GPL v3. No ads, no tracking, no internet access.\n© 2026 Kirill Semenchenko. Font: Unbounded, SIL Open Font License.</string>
+    <string name="away_switch">Far from my codes — shake instead</string>
+    <string name="away_hint">More than 1 km from every code, this alarm stops with a shake. A code\'s place is where it first stops an alarm. Location is checked once when the alarm rings and never leaves the phone.</string>
+    <string name="away_no_location">No access to location: this alarm stays a plain QR alarm.</string>
+    <string name="away_from_codes">You are more than 1 km from your codes. A shake will do.</string>
+    <string name="code_placed">Place remembered</string>
+    <string name="forget_place">Forget place</string>
 </resources>

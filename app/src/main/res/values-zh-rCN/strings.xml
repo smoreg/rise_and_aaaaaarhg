@@ -213,4 +213,10 @@
     <string name="about">关于</string>
     <string name="source_code">GitHub 上的源代码</string>
     <string name="about_text">版本 %1$s。基于 GNU GPL v3 的自由软件。无广告、无追踪、无网络访问。\n© 2026 Kirill Semenchenko。字体：Unbounded，SIL Open Font License。</string>
+    <string name="away_switch">离二维码很远时改为摇晃</string>
+    <string name="away_hint">离所有二维码都超过 1 公里时，摇晃即可关闭这个闹钟。二维码的位置是它第一次关掉闹钟的地方。闹钟响起时只读取一次位置，位置不会离开手机。</string>
+    <string name="away_no_location">没有位置权限：这个闹钟仍然只能扫码关闭。</string>
+    <string name="away_from_codes">你离二维码超过 1 公里。摇一摇就行。</string>
+    <string name="code_placed">已记住位置</string>
+    <string name="forget_place">忘记位置</string>
 </resources>

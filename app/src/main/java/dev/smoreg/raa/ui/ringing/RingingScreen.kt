@@ -66,8 +66,12 @@ import dev.smoreg.raa.mission.MirrorCode
 import dev.smoreg.raa.mission.QrScanner
 import dev.smoreg.raa.mission.ShakeDetector
 import dev.smoreg.raa.mission.ShakeListener
+import dev.smoreg.raa.mission.Spot
 import dev.smoreg.raa.mission.TapDetector
+import dev.smoreg.raa.mission.currentSpot
 import dev.smoreg.raa.mission.hasAccelerometer
+import dev.smoreg.raa.mission.isAway
+import dev.smoreg.raa.mission.spot
 import dev.smoreg.raa.ui.PrimaryButton
 import dev.smoreg.raa.ui.Sky
 import dev.smoreg.raa.ui.SlideToConfirm
@@ -80,6 +84,7 @@ import dev.smoreg.raa.ui.theme.Type
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private enum class Task { BUTTON, QR, MIRROR, SHAKE, TAP }
@@ -108,9 +113,19 @@ fun RingingScreen(s: RingSession) {
         }
     }
 
+    // Where the phone rings decides "far from codes", and gives the code that stops it its place.
+    var here by remember { mutableStateOf<Spot?>(null) }
+    LaunchedEffect(s.alarm.id) {
+        if (s.alarm.dismissMode != DismissMode.QR || !s.alarm.shakeWhenAway) return@LaunchedEffect
+        val spot = currentSpot(context) ?: return@LaunchedEffect
+        here = spot
+        val places = RaaApp.container.db.qrCodes().observeAll().first().mapNotNull { it.spot() }
+        if (isAway(spot, places)) Ringer.setAway()
+    }
+
     val shake = if (!sensorDead && hasAccelerometer(context)) Task.SHAKE else Task.TAP
     val task = when {
-        s.lostCode || s.alarm.dismissMode == DismissMode.SHAKE -> shake
+        s.lostCode || s.away || s.alarm.dismissMode == DismissMode.SHAKE -> shake
         s.alarm.dismissMode == DismissMode.QR -> Task.QR
         s.alarm.dismissMode == DismissMode.MIRROR -> if (hasFrontCamera(context)) Task.MIRROR else shake
         else -> Task.BUTTON
@@ -160,6 +175,9 @@ fun RingingScreen(s: RingSession) {
             if (s.test) {
                 Text(stringResource(R.string.test_ring), Modifier.padding(top = 6.dp), color = text.copy(alpha = 0.8f))
             }
+            if (s.away && !s.lostCode) {
+                Text(stringResource(R.string.away_from_codes), Modifier.padding(top = 6.dp), color = text.copy(alpha = 0.8f))
+            }
             Spacer(Modifier.weight(1f))
 
             if (s.phase == Phase.SUNRISE && !awake) {
@@ -169,10 +187,10 @@ fun RingingScreen(s: RingSession) {
             } else {
                 when (task) {
                     Task.BUTTON -> SlideToConfirm(stringResource(R.string.slide_to_wake), { progress = it }, ::done)
-                    Task.QR -> QrTask(s, now, lower, onDone = ::done)
+                    Task.QR -> QrTask(s, now, here, lower, onDone = ::done)
                     Task.MIRROR -> MirrorTask(s, lower, onDone = ::done)
                     Task.SHAKE -> ShakeTask(
-                        level = if (s.lostCode) LOST_CODE_SHAKE else s.alarm.shakeLevel,
+                        level = if (s.lostCode || s.away) LOST_CODE_SHAKE else s.alarm.shakeLevel,
                         text = lower,
                         onProgress = { progress = it },
                         onDead = { sensorDead = true },
@@ -223,7 +241,7 @@ private fun ScreenBrightness(level: Float) {
 }
 
 @Composable
-private fun QrTask(s: RingSession, now: Long, text: Color, onDone: () -> Unit) {
+private fun QrTask(s: RingSession, now: Long, here: Spot?, text: Color, onDone: () -> Unit) {
     val context = LocalContext.current
     val p = LocalPalette.current
     val c = RaaApp.container
@@ -241,7 +259,12 @@ private fun QrTask(s: RingSession, now: Long, text: Color, onDone: () -> Unit) {
         if (checking) return
         checking = true
         scope.launch {
-            if (c.db.qrCodes().find(value) != null) onDone() else wrongAt = System.currentTimeMillis()
+            if (c.db.qrCodes().find(value) != null) {
+                here?.let { h -> c.scope.launch { c.db.qrCodes().placeIfUnknown(value, h.lat, h.lon, h.accuracyM) } }
+                onDone()
+            } else {
+                wrongAt = System.currentTimeMillis()
+            }
             delay(800)
             checking = false
         }

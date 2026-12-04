@@ -43,11 +43,18 @@ interface QrDao {
     @Insert
     suspend fun insert(code: QrCode): Long
 
+    /** A code keeps the first place it stopped an alarm; moving it means forgetting that place first. */
+    @Query("UPDATE qr_codes SET lat = :lat, lon = :lon, accuracyM = :accuracyM WHERE payload = :payload AND lat IS NULL")
+    suspend fun placeIfUnknown(payload: String, lat: Double, lon: Double, accuracyM: Float)
+
+    @Query("UPDATE qr_codes SET lat = NULL, lon = NULL, accuracyM = NULL WHERE id = :id")
+    suspend fun forgetPlace(id: Long)
+
     @Delete
     suspend fun delete(code: QrCode)
 }
 
-@Database(entities = [Alarm::class, QrCode::class], version = 3)
+@Database(entities = [Alarm::class, QrCode::class], version = 4)
 abstract class RaaDatabase : RoomDatabase() {
     abstract fun alarms(): AlarmDao
     abstract fun qrCodes(): QrDao
@@ -81,5 +88,14 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
         db.execSQL("ALTER TABLE alarms ADD COLUMN radio INTEGER NOT NULL DEFAULT 0")
         db.execSQL("ALTER TABLE alarms ADD COLUMN radioUrl TEXT NOT NULL DEFAULT ''")
         db.execSQL("ALTER TABLE alarms ADD COLUMN radioName TEXT NOT NULL DEFAULT ''")
+    }
+}
+
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE alarms ADD COLUMN shakeWhenAway INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE qr_codes ADD COLUMN lat REAL")
+        db.execSQL("ALTER TABLE qr_codes ADD COLUMN lon REAL")
+        db.execSQL("ALTER TABLE qr_codes ADD COLUMN accuracyM REAL")
     }
 }

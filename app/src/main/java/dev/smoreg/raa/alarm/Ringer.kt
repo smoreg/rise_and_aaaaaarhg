@@ -36,6 +36,8 @@ data class RingSession(
     /** The task is being worked on right now (shaking, tapping), so stay silent. */
     val engaged: Boolean = false,
     val lostCode: Boolean = false,
+    /** A QR alarm with "far from codes — shake" found the phone more than a kilometre from every code. */
+    val away: Boolean = false,
     val cameraActive: Boolean = false,
     /** The ringing screen is in front; the notification then must not pop up over it. */
     val screenVisible: Boolean = false,
@@ -87,6 +89,8 @@ object Ringer {
     fun setEngaged(on: Boolean) = update { if (it.engaged == on) it else it.copy(engaged = on) }
 
     fun loseCode() = update { it.copy(lostCode = true) }
+
+    fun setAway() = update { it.copy(away = true) }
 
     fun setCamera(active: Boolean) = update { it.copy(cameraActive = active) }
 

@@ -12,6 +12,10 @@ data class QrCode(
     val payload: String,
     val generated: Boolean,
     val createdAt: Long = System.currentTimeMillis(),
+    /** Where the code first stopped an alarm, for "far from codes — shake". Null until then, or after "forget place". */
+    val lat: Double? = null,
+    val lon: Double? = null,
+    val accuracyM: Float? = null,
 ) {
     companion object {
         private const val PREFIX = "raa:"

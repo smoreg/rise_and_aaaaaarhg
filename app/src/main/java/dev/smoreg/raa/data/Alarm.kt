@@ -34,6 +34,8 @@ data class Alarm(
     val snoozeMax: Int = 3,
     val shakeLevel: ShakeLevel = ShakeLevel.AAAGH,
     val quietMinutes: Int = 3,
+    /** QR only: more than a kilometre from every code with a known place, shaking stops it instead. */
+    val shakeWhenAway: Boolean = false,
     /** Occurrences at or before this instant are already handled (rung, dismissed or skipped). */
     val handledUntil: Long = 0,
     val snoozeUntil: Long = 0,

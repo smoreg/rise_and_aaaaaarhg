@@ -7,6 +7,7 @@ import dev.smoreg.raa.alarm.Notifications
 import dev.smoreg.raa.alarm.Scheduler
 import dev.smoreg.raa.data.MIGRATION_1_2
 import dev.smoreg.raa.data.MIGRATION_2_3
+import dev.smoreg.raa.data.MIGRATION_3_4
 import dev.smoreg.raa.data.RaaDatabase
 import dev.smoreg.raa.data.Settings
 import dev.smoreg.raa.wake.RadioTuner
@@ -35,7 +36,7 @@ class AppContainer(app: Application) {
     private val storage: Context = app.createDeviceProtectedStorageContext()
 
     val scope = CoroutineScope(SupervisorJob())
-    val db = Room.databaseBuilder(storage, RaaDatabase::class.java, "raa.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+    val db = Room.databaseBuilder(storage, RaaDatabase::class.java, "raa.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
     val settings = Settings(storage)
     val scheduler = Scheduler(app, db.alarms(), settings)
     val radio by lazy { RadioTuner(app) }
