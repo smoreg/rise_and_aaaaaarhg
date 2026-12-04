@@ -6,6 +6,7 @@
     <string name="channel_gave_up">Будильник сдался</string>
     <string name="notif_stop_phone">Выключается только на телефоне</string>
     <string name="notif_stop_qr">Выключается только сканом твоего кода</string>
+    <string name="notif_stop_mirror">Выключается, только когда увидит себя в зеркале</string>
     <string name="upcoming_title">Будильник в %1$s</string>
     <string name="upcoming_dismiss_early">Выключить заранее</string>
     <string name="gave_up_title">Будильник на %1$s сдался</string>
@@ -74,6 +75,8 @@
     <string name="mode_qr_desc">Отсканируй свой код в другой комнате — на бумаге или на экране. Кнопка даёт тишину, чтобы дойти: сначала %1$d мин, потом каждый раз на минуту меньше, до одной. Не успел — снова орёт.</string>
     <string name="mode_shake">Тряска</string>
     <string name="mode_shake_desc">Пока трясёшь — молчит, остановился — снова орёт. Чем сильнее трясёшь, тем быстрее копится.</string>
+    <string name="mode_mirror">Зеркало</string>
+    <string name="mode_mirror_desc">Дойди до зеркала и поверни к нему экран: фронтальная камера должна увидеть в отражении код с экрана. Код каждый раз новый, печатать ничего не надо. Кнопка даёт тишину, чтобы дойти: сначала %1$d мин, потом каждый раз на минуту меньше, до одной.</string>
     <string name="shake_level">Сколько трясти</string>
     <string name="shake_light">Чуть</string>
     <string name="shake_aaagh">Аааагх</string>
@@ -82,6 +85,7 @@
     <string name="shake_hint">Тряси сильно. Сильнее — быстрее. Остановишься — заорёт.</string>
     <string name="notif_stop_shake">Выключается только тряской телефона</string>
     <string name="quiet_minutes">Тишина, чтобы дойти: %1$d мин</string>
+    <string name="quiet_minutes_mirror">Тишина, чтобы дойти до зеркала: %1$d мин</string>
     <string name="no_codes_warning">Кодов пока нет. Сделай код — распечатай или открой на другом экране. Без кода такой будильник выключится только через «потерял код».</string>
     <string name="go_make_code">Сделать код</string>
 
@@ -143,6 +147,7 @@
 
     <string name="wake_up">Подъём.</string>
     <string name="go_scan">Иди сканируй код.</string>
+    <string name="go_mirror">Иди к зеркалу.</string>
     <string name="tap_it">Тыкай. Быстрее.</string>
     <string name="sunrise_title">Рассвет.</string>
     <string name="early_title">Выключить заранее</string>
@@ -151,14 +156,17 @@
     <string name="already_awake">Уже проснулся? Выключить</string>
     <string name="slide_to_wake">Сдвинь, чтобы встать</string>
     <string name="point_at_code">Наведи камеру на свой код</string>
+    <string name="mirror_hint">Поверни экран к зеркалу — так близко, чтобы код в отражении был с ладонь</string>
     <string name="wrong_code">Не тот код</string>
     <string name="torch_on">Включить фонарик</string>
     <string name="torch_off">Выключить фонарик</string>
     <string name="camera_needed">Чтобы отсканировать код, нужна камера.</string>
     <string name="allow_camera">Разрешить камеру</string>
     <string name="going_to_code">Иду к коду: %1$d мин тишины</string>
+    <string name="going_to_mirror">Иду к зеркалу: %1$d мин тишины</string>
     <string name="quiet_left">Тишина ещё %1$s. Успей отсканировать.</string>
     <string name="lost_code">О нет! Я потерял код!</string>
+    <string name="no_mirror">Зеркала нет? Тогда тряси</string>
     <string name="tap_button">ТЫК</string>
     <string name="tap_hint">Тыкай яростно. Вяло не дотыкаешь.</string>
     <string name="snooze_button">Ещё %1$s · %2$s</string>

@@ -4,8 +4,8 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.time.DayOfWeek
 
-/** QR and SHAKE go silent while you work on the task and scream again when you give up. */
-enum class DismissMode { BUTTON, QR, SHAKE }
+/** QR, MIRROR and SHAKE go silent while you work on the task and scream again when you give up. */
+enum class DismissMode { BUTTON, QR, SHAKE, MIRROR }
 
 /** How much shaking it takes. Harder shaking fills it faster, so it is effort, not seconds. */
 enum class ShakeLevel { LIGHT, AAAGH, EARTHQUAKE }

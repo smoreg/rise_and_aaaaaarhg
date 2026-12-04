@@ -9,6 +9,7 @@
     <string name="channel_gave_up">Alarm gave up</string>
     <string name="notif_stop_phone">Stops only on the phone</string>
     <string name="notif_stop_qr">Stops only when you scan your code</string>
+    <string name="notif_stop_mirror">Stops only when it sees itself in a mirror</string>
     <string name="upcoming_title">Alarm at %1$s</string>
     <string name="upcoming_dismiss_early">Dismiss early</string>
     <string name="gave_up_title">The %1$s alarm gave up</string>
@@ -70,6 +71,8 @@
     <string name="mode_qr_desc">Scan your code in another room, on paper or on a screen. The button buys silence to walk there: %1$d min, then a minute less each time, down to one. Miss it and it screams again.</string>
     <string name="mode_shake">Shake</string>
     <string name="mode_shake_desc">Silent while you shake, screams again the moment you stop. The harder you shake, the faster it fills.</string>
+    <string name="mode_mirror">Mirror</string>
+    <string name="mode_mirror_desc">Go to a mirror and turn the screen to it: the front camera has to see the code on the screen in the reflection. A new code every time, nothing to print. The button buys silence to walk there: %1$d min, then a minute less each time, down to one.</string>
     <string name="shake_level">How much shaking</string>
     <string name="shake_light">A little</string>
     <string name="shake_aaagh">Aaaagh</string>
@@ -78,6 +81,7 @@
     <string name="shake_hint">Shake hard. Harder fills faster. Stop and it screams.</string>
     <string name="notif_stop_shake">Stops only when you shake the phone</string>
     <string name="quiet_minutes">Silence to reach the code: %1$d min</string>
+    <string name="quiet_minutes_mirror">Silence to reach the mirror: %1$d min</string>
     <string name="no_codes_warning">You have no codes yet. Make one — print it or open it on another screen. Without a code this alarm can only be stopped with the lost-code fallback.</string>
     <string name="go_make_code">Make a code</string>
 
@@ -138,6 +142,7 @@
 
     <string name="wake_up">Wake up.</string>
     <string name="go_scan">Go scan your code.</string>
+    <string name="go_mirror">Go to the mirror.</string>
     <string name="tap_it">Tap. Faster.</string>
     <string name="sunrise_title">Sunrise.</string>
     <string name="early_title">Dismiss early</string>
@@ -146,14 +151,17 @@
     <string name="already_awake">Already awake? Stop it</string>
     <string name="slide_to_wake">Slide to wake up</string>
     <string name="point_at_code">Point the camera at your code</string>
+    <string name="mirror_hint">Turn the screen to a mirror, close enough for the code to fill a palm in the reflection</string>
     <string name="wrong_code">Not your code</string>
     <string name="torch_on">Turn on the light</string>
     <string name="torch_off">Turn off the light</string>
     <string name="camera_needed">The camera is needed to scan your code.</string>
     <string name="allow_camera">Allow camera</string>
     <string name="going_to_code">Going to the code: %1$d min of silence</string>
+    <string name="going_to_mirror">Going to the mirror: %1$d min of silence</string>
     <string name="quiet_left">Silence for %1$s more. Scan in time.</string>
     <string name="lost_code">Oh no! I lost my code!</string>
+    <string name="no_mirror">No mirror here? Shake instead</string>
     <string name="tap_button">TAP</string>
     <string name="tap_hint">Tap like you mean it. Slow tapping never gets there.</string>
     <string name="snooze_button">%1$s more · %2$s</string>

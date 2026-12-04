@@ -94,6 +94,7 @@ fun QrScreen(onBack: () -> Unit) {
                             }
                         },
                         torch = false,
+                        onUnavailable = { scanning = false },
                         modifier = Modifier.fillMaxSize(),
                     )
                 }

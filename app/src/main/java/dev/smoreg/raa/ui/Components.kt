@@ -326,6 +326,7 @@ fun modeName(m: DismissMode) = when (m) {
     DismissMode.BUTTON -> R.string.mode_button
     DismissMode.QR -> R.string.mode_qr
     DismissMode.SHAKE -> R.string.mode_shake
+    DismissMode.MIRROR -> R.string.mode_mirror
 }
 
 fun shakeLevelName(l: ShakeLevel) = when (l) {

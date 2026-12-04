@@ -153,6 +153,7 @@ object Notifications {
     private fun howToStop(mode: DismissMode?) = when (mode) {
         DismissMode.QR -> R.string.notif_stop_qr
         DismissMode.SHAKE -> R.string.notif_stop_shake
+        DismissMode.MIRROR -> R.string.notif_stop_mirror
         else -> R.string.notif_stop_phone
     }
 

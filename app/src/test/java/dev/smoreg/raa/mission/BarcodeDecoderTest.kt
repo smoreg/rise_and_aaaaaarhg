@@ -29,6 +29,16 @@ class BarcodeDecoderTest {
         assertEquals("4006381333931", BarcodeDecoder().decode(sideways, w, h))
     }
 
+    @Test fun readsMirrorCodeInItsReflection() {
+        // The front camera sees the phone's own screen in a mirror: the code arrives flipped left to right.
+        val w = 640
+        val h = 480
+        val payload = MirrorCode.newPayload()
+        val straight = frame(payload, BarcodeFormat.QR_CODE, w, h)
+        val flipped = ByteArray(w * h) { i -> straight[(i / w) * w + (w - 1 - i % w)] }
+        assertEquals(payload, BarcodeDecoder().decode(flipped, w, h))
+    }
+
     @Test fun blankFrameIsNothing() {
         assertNull(BarcodeDecoder().decode(ByteArray(640 * 480) { 128.toByte() }, 640, 480))
     }

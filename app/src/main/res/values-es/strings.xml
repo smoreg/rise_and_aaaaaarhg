@@ -6,6 +6,7 @@
     <string name="channel_gave_up">La alarma se rindió</string>
     <string name="notif_stop_phone">Solo se apaga en el teléfono</string>
     <string name="notif_stop_qr">Solo se apaga escaneando tu código</string>
+    <string name="notif_stop_mirror">Solo se apaga cuando se ve en un espejo</string>
     <string name="upcoming_title">Alarma a las %1$s</string>
     <string name="upcoming_dismiss_early">Apagar antes</string>
     <string name="gave_up_title">La alarma de las %1$s se rindió</string>
@@ -70,6 +71,8 @@
     <string name="mode_qr_desc">Escanea tu código en otra habitación, en papel o en una pantalla. El botón te da silencio para llegar: %1$d min, luego un minuto menos cada vez, hasta uno. Si no llegas, vuelve a gritar.</string>
     <string name="mode_shake">Agitar</string>
     <string name="mode_shake_desc">Calla mientras agitas y vuelve a gritar en cuanto paras. Cuanto más fuerte agitas, más rápido se llena.</string>
+    <string name="mode_mirror">Espejo</string>
+    <string name="mode_mirror_desc">Ve a un espejo y gira la pantalla hacia él: la cámara frontal tiene que ver el código de la pantalla en el reflejo. Un código nuevo cada vez, no hay nada que imprimir. El botón te da silencio para llegar: %1$d min, luego un minuto menos cada vez, hasta uno.</string>
     <string name="shake_level">Cuánto agitar</string>
     <string name="shake_light">Un poco</string>
     <string name="shake_aaagh">Aaaagh</string>
@@ -78,6 +81,7 @@
     <string name="shake_hint">Agita fuerte. Más fuerte, más rápido. Si paras, grita.</string>
     <string name="notif_stop_shake">Solo se apaga agitando el teléfono</string>
     <string name="quiet_minutes">Silencio para llegar al código: %1$d min</string>
+    <string name="quiet_minutes_mirror">Silencio para llegar al espejo: %1$d min</string>
     <string name="no_codes_warning">Todavía no tienes códigos. Crea uno: imprímelo o ábrelo en otra pantalla. Sin código esta alarma solo se apaga con el plan B de código perdido.</string>
     <string name="go_make_code">Crear un código</string>
 
@@ -138,6 +142,7 @@
 
     <string name="wake_up">Arriba.</string>
     <string name="go_scan">Ve a escanear tu código.</string>
+    <string name="go_mirror">Ve al espejo.</string>
     <string name="tap_it">Toca. Más rápido.</string>
     <string name="sunrise_title">Amanecer.</string>
     <string name="early_title">Apagar antes</string>
@@ -146,14 +151,17 @@
     <string name="already_awake">¿Ya despierto? Apágala</string>
     <string name="slide_to_wake">Desliza para levantarte</string>
     <string name="point_at_code">Apunta la cámara a tu código</string>
+    <string name="mirror_hint">Gira la pantalla hacia un espejo, tan cerca que el código en el reflejo sea del tamaño de una palma</string>
     <string name="wrong_code">Ese no es tu código</string>
     <string name="torch_on">Encender la luz</string>
     <string name="torch_off">Apagar la luz</string>
     <string name="camera_needed">Hace falta la cámara para escanear tu código.</string>
     <string name="allow_camera">Permitir la cámara</string>
     <string name="going_to_code">Voy al código: %1$d min de silencio</string>
+    <string name="going_to_mirror">Voy al espejo: %1$d min de silencio</string>
     <string name="quiet_left">Silencio %1$s más. Escanea a tiempo.</string>
     <string name="lost_code">¡Ay no! ¡Perdí mi código!</string>
+    <string name="no_mirror">¿No hay espejo? Agita entonces</string>
     <string name="tap_button">TOC</string>
     <string name="tap_hint">Toca con ganas. Tocando despacio nunca llegas.</string>
     <string name="snooze_button">%1$s más · %2$s</string>

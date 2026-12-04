@@ -2,6 +2,7 @@ package dev.smoreg.raa.ui.ringing
 
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.annotation.StringRes
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -37,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -47,6 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.google.zxing.common.BitMatrix
 import dev.smoreg.raa.R
 import dev.smoreg.raa.RaaApp
 import dev.smoreg.raa.alarm.Outcome
@@ -58,6 +62,7 @@ import dev.smoreg.raa.alarm.elapsed
 import dev.smoreg.raa.data.DismissMode
 import dev.smoreg.raa.data.LightMode
 import dev.smoreg.raa.data.ShakeLevel
+import dev.smoreg.raa.mission.MirrorCode
 import dev.smoreg.raa.mission.QrScanner
 import dev.smoreg.raa.mission.ShakeDetector
 import dev.smoreg.raa.mission.ShakeListener
@@ -77,7 +82,7 @@ import java.time.ZoneId
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private enum class Task { BUTTON, QR, SHAKE, TAP }
+private enum class Task { BUTTON, QR, MIRROR, SHAKE, TAP }
 
 /** "Lost my code" is a last resort: offered from the third quiet walk on, and costs a proper shake. */
 private const val LOST_CODE_AFTER_QUIET_WALKS = 3
@@ -103,10 +108,11 @@ fun RingingScreen(s: RingSession) {
         }
     }
 
-    val canShake = !sensorDead && hasAccelerometer(context)
+    val shake = if (!sensorDead && hasAccelerometer(context)) Task.SHAKE else Task.TAP
     val task = when {
-        s.lostCode || s.alarm.dismissMode == DismissMode.SHAKE -> if (canShake) Task.SHAKE else Task.TAP
+        s.lostCode || s.alarm.dismissMode == DismissMode.SHAKE -> shake
         s.alarm.dismissMode == DismissMode.QR -> Task.QR
+        s.alarm.dismissMode == DismissMode.MIRROR -> if (hasFrontCamera(context)) Task.MIRROR else shake
         else -> Task.BUTTON
     }
     LaunchedEffect(task) { progress = 0f }
@@ -119,8 +125,11 @@ fun RingingScreen(s: RingSession) {
     // The task lives below the horizon, on dark water, whatever the sky is doing above.
     val lower = if (strobe) Color.White else SkyStops.last()
 
+    val showsCode = task == Task.MIRROR && (s.phase != Phase.SUNRISE || awake)
     ScreenBrightness(
         when {
+            // The reflection of a dim screen is too faint for the camera.
+            showsCode -> 1f
             s.phase == Phase.SUNRISE -> 0.02f + 0.98f * s.sunriseProgress(now)
             s.alarm.light != LightMode.NONE && s.phase == Phase.RING -> 1f
             else -> -1f
@@ -161,6 +170,7 @@ fun RingingScreen(s: RingSession) {
                 when (task) {
                     Task.BUTTON -> SlideToConfirm(stringResource(R.string.slide_to_wake), { progress = it }, ::done)
                     Task.QR -> QrTask(s, now, lower, onDone = ::done)
+                    Task.MIRROR -> MirrorTask(s, lower, onDone = ::done)
                     Task.SHAKE -> ShakeTask(
                         level = if (s.lostCode) LOST_CODE_SHAKE else s.alarm.shakeLevel,
                         text = lower,
@@ -198,6 +208,7 @@ private fun headline(s: RingSession, task: Task) = when {
     s.phase == Phase.EARLY -> R.string.early_title
     s.phase == Phase.SUNRISE -> R.string.sunrise_title
     task == Task.QR -> R.string.go_scan
+    task == Task.MIRROR -> R.string.go_mirror
     task == Task.SHAKE -> R.string.shake_it
     task == Task.TAP -> R.string.tap_it
     else -> R.string.wake_up
@@ -252,6 +263,7 @@ private fun QrTask(s: RingSession, now: Long, text: Color, onDone: () -> Unit) {
                 QrScanner(
                     onScan = ::check,
                     torch = torch,
+                    onUnavailable = { Ringer.loseCode() },
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -269,23 +281,7 @@ private fun QrTask(s: RingSession, now: Long, text: Color, onDone: () -> Unit) {
             PrimaryButton(stringResource(R.string.allow_camera), { ask.launch(Manifest.permission.CAMERA) }, Modifier.padding(top = 12.dp))
         }
 
-        if (s.phase == Phase.RING) {
-            if (s.muted()) {
-                val left = s.mutedLeftMs() / 1000
-                Text(
-                    stringResource(R.string.quiet_left, "%d:%02d".format(left / 60, left % 60)),
-                    Modifier.padding(top = 4.dp),
-                    style = Type.title,
-                    color = text,
-                )
-            } else {
-                PrimaryButton(
-                    stringResource(R.string.going_to_code, s.nextQuietMinutes),
-                    { Ringer.goQuiet() },
-                    Modifier.padding(top = 4.dp),
-                )
-            }
-        }
+        QuietWalk(s, text, R.string.going_to_code)
 
         val codes by remember { c.db.qrCodes().observeAll() }.collectAsStateWithLifecycle(initialValue = null)
         if (s.quietCount >= LOST_CODE_AFTER_QUIET_WALKS || codes?.isEmpty() == true) {
@@ -293,6 +289,99 @@ private fun QrTask(s: RingSession, now: Long, text: Color, onDone: () -> Unit) {
                 Text(stringResource(R.string.lost_code), color = text.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
             }
         }
+    }
+}
+
+/**
+ * The phone shows a fresh code and watches for it with the front camera, which can only see its
+ * own screen in a mirror. No mirror on the way means shaking, after the same three quiet walks.
+ */
+@Composable
+private fun MirrorTask(s: RingSession, text: Color, onDone: () -> Unit) {
+    val context = LocalContext.current
+    var granted by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+    }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
+    val payload = remember { MirrorCode.newPayload() }
+    val matrix = remember(payload) { MirrorCode.matrix(payload) }
+    var seen by remember { mutableStateOf(false) }
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        if (granted) {
+            DisposableEffect(Unit) {
+                Ringer.setCamera(true)
+                onDispose { Ringer.setCamera(false) }
+            }
+            QrScanner(
+                onScan = { if (it == payload && !seen) seen = true.also { onDone() } },
+                torch = false,
+                onUnavailable = { Ringer.loseCode() },
+                mirror = true,
+            )
+            QrImage(
+                matrix,
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(Color.White),
+            )
+            Text(stringResource(R.string.mirror_hint), Modifier.padding(top = 10.dp), color = text, textAlign = TextAlign.Center)
+        } else {
+            Text(stringResource(R.string.camera_needed), color = text, textAlign = TextAlign.Center)
+            PrimaryButton(stringResource(R.string.allow_camera), { ask.launch(Manifest.permission.CAMERA) }, Modifier.padding(top = 12.dp))
+        }
+
+        QuietWalk(s, text, R.string.going_to_mirror)
+
+        if (s.quietCount >= LOST_CODE_AFTER_QUIET_WALKS) {
+            TextButton(onClick = { Ringer.loseCode() }, Modifier.padding(top = 4.dp)) {
+                Text(stringResource(R.string.no_mirror), color = text.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+private fun hasFrontCamera(context: android.content.Context) =
+    context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FRONT)
+
+@Composable
+private fun QrImage(matrix: BitMatrix, modifier: Modifier) {
+    Canvas(modifier) {
+        val cell = size.minDimension / matrix.width
+        for (y in 0 until matrix.height) for (x in 0 until matrix.width) {
+            // A hair of overlap so no seams show between neighbouring dark modules.
+            if (matrix[x, y]) drawRect(Color.Black, Offset(x * cell, y * cell), Size(cell + 0.5f, cell + 0.5f))
+        }
+    }
+}
+
+/**
+ * The button that buys silence to walk to the code, or how much of that silence is left. Keeps its
+ * own clock: [RingSession] does not change while the silence runs out, so nothing else redraws it.
+ */
+@Composable
+private fun QuietWalk(s: RingSession, text: Color, @StringRes going: Int) {
+    var tick by remember { mutableLongStateOf(elapsed()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(200)
+            tick = elapsed()
+        }
+    }
+    if (s.phase != Phase.RING) return
+    val leftMs = (s.mutedUntil - tick).coerceAtLeast(0)
+    if (leftMs > 0) {
+        val left = leftMs / 1000
+        Text(
+            stringResource(R.string.quiet_left, "%d:%02d".format(left / 60, left % 60)),
+            Modifier.padding(top = 4.dp),
+            style = Type.title,
+            color = text,
+        )
+    } else {
+        PrimaryButton(stringResource(going, s.nextQuietMinutes), { Ringer.goQuiet() }, Modifier.padding(top = 4.dp))
     }
 }
 

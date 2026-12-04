@@ -1,10 +1,14 @@
 package dev.smoreg.raa.mission
 
+import android.util.Log
+import android.util.Size
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.runtime.Composable
@@ -29,12 +33,25 @@ import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.common.HybridBinarizer
 import java.util.concurrent.Executors
 
-/** Back camera preview that reports every barcode it reads. [torch] helps in a dark bathroom. */
+/**
+ * Back camera preview that reports every barcode it reads. [torch] helps in a dark bathroom.
+ * [mirror] reads with the front camera and shows nothing: the screen is busy showing the code to
+ * the mirror, and frames go in at full HD because the code is a small patch of a far-away mirror.
+ * [onUnavailable] fires when the camera cannot be opened (missing, or held by another app):
+ * a ringing alarm must fall back to another task, not crash.
+ */
 @Composable
-fun QrScanner(onScan: (String) -> Unit, torch: Boolean, modifier: Modifier = Modifier) {
+fun QrScanner(
+    onScan: (String) -> Unit,
+    torch: Boolean,
+    onUnavailable: () -> Unit,
+    modifier: Modifier = Modifier,
+    mirror: Boolean = false,
+) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current
     val scan by rememberUpdatedState(onScan)
+    val unavailable by rememberUpdatedState(onUnavailable)
     var camera by remember { mutableStateOf<Camera?>(null) }
     val preview = remember {
         PreviewView(context).apply {
@@ -53,15 +70,40 @@ fun QrScanner(onScan: (String) -> Unit, torch: Boolean, modifier: Modifier = Mod
         val future = ProcessCameraProvider.getInstance(context)
         future.addListener({
             if (disposed) return@addListener
-            val p = future.get().also { provider = it }
-            val usePreview = Preview.Builder().build().also { it.surfaceProvider = preview.surfaceProvider }
-            val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
+            val p = try {
+                future.get()
+            } catch (e: Exception) {
+                Log.w(TAG, "camera provider failed", e)
+                unavailable()
+                return@addListener
+            }
+            provider = p
+            val analysis = ImageAnalysis.Builder()
+                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .apply { if (mirror) setResolutionSelector(FULL_HD) }
+                .build()
             analysis.setAnalyzer(executor) { proxy ->
                 val text = proxy.use(decoder::decode)
                 if (text != null) main.execute { if (!disposed) scan(text) }
             }
             p.unbindAll()
-            camera = p.bindToLifecycle(lifecycle, CameraSelector.DEFAULT_BACK_CAMERA, usePreview, analysis)
+            camera = try {
+                if (mirror) {
+                    p.bindToLifecycle(lifecycle, CameraSelector.DEFAULT_FRONT_CAMERA, analysis)
+                } else {
+                    val usePreview = Preview.Builder().build().also { it.surfaceProvider = preview.surfaceProvider }
+                    p.bindToLifecycle(lifecycle, CameraSelector.DEFAULT_BACK_CAMERA, usePreview, analysis)
+                }
+            } catch (e: IllegalArgumentException) {
+                // No camera matches the selector, although the device may still claim to have one.
+                Log.w(TAG, "no camera to bind", e)
+                unavailable()
+                null
+            } catch (e: IllegalStateException) {
+                Log.w(TAG, "camera bind failed", e)
+                unavailable()
+                null
+            }
         }, main)
         onDispose {
             disposed = true
@@ -72,8 +114,14 @@ fun QrScanner(onScan: (String) -> Unit, torch: Boolean, modifier: Modifier = Mod
     }
     LaunchedEffect(camera, torch) { camera?.cameraControl?.enableTorch(torch) }
 
-    AndroidView({ preview }, modifier)
+    if (!mirror) AndroidView({ preview }, modifier)
 }
+
+private const val TAG = "QrScanner"
+
+private val FULL_HD = ResolutionSelector.Builder()
+    .setResolutionStrategy(ResolutionStrategy(Size(1920, 1080), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
+    .build()
 
 /**
  * ZXing on the luminance plane of a camera frame. Frames arrive in sensor orientation, which in a

@@ -230,6 +230,7 @@ private fun DismissSection(a: Alarm, edit: ((Alarm) -> Alarm) -> Unit) {
     val modes = listOf(
         DismissMode.BUTTON to (R.string.mode_button to stringResource(R.string.mode_button_desc)),
         DismissMode.QR to (R.string.mode_qr to stringResource(R.string.mode_qr_desc, a.quietMinutes)),
+        DismissMode.MIRROR to (R.string.mode_mirror to stringResource(R.string.mode_mirror_desc, a.quietMinutes)),
         DismissMode.SHAKE to (R.string.mode_shake to stringResource(R.string.mode_shake_desc)),
     )
     modes.forEach { (mode, texts) ->
@@ -237,6 +238,9 @@ private fun DismissSection(a: Alarm, edit: ((Alarm) -> Alarm) -> Unit) {
     }
     when (a.dismissMode) {
         DismissMode.QR -> Stepper(stringResource(R.string.quiet_minutes, a.quietMinutes), a.quietMinutes, 1..5) { v ->
+            edit { it.copy(quietMinutes = v) }
+        }
+        DismissMode.MIRROR -> Stepper(stringResource(R.string.quiet_minutes_mirror, a.quietMinutes), a.quietMinutes, 1..5) { v ->
             edit { it.copy(quietMinutes = v) }
         }
         DismissMode.SHAKE -> {
