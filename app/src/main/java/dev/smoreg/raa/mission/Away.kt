@@ -6,9 +6,10 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
 import android.os.Build
-import android.os.CancellationSignal
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationListenerCompat
 import androidx.core.location.LocationManagerCompat
+import androidx.core.location.LocationRequestCompat
 import dev.smoreg.raa.data.QrCode
 import kotlin.coroutines.resume
 import kotlin.math.asin
@@ -16,6 +17,7 @@ import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -52,29 +54,46 @@ fun hasLocationPermission(context: Context) =
 
 private const val FIX_TIMEOUT_MS = 30_000L
 
+/** A fix this sharp ends the wait; otherwise the best one within [FIX_TIMEOUT_MS] is used. */
+private const val SHARP_ENOUGH_M = 100f
+
 /**
- * One current fix from the platform, no Play services. Null when there is no permission, location
- * is off, no fix comes within [FIX_TIMEOUT_MS] or it has no accuracy: a QR alarm then stays a QR alarm.
+ * High accuracy, so the fused provider also turns on GPS: balanced uses only Wi-Fi and cell towers,
+ * which a phone without Google services, or one far from any Wi-Fi, does not have.
+ */
+private val REQUEST = LocationRequestCompat.Builder(1_000L)
+    .setQuality(LocationRequestCompat.QUALITY_HIGH_ACCURACY)
+    .setDurationMillis(FIX_TIMEOUT_MS)
+    .build()
+
+/**
+ * The phone's place from the platform, no Play services: the first fix within [SHARP_ENOUGH_M], or
+ * the best one in [FIX_TIMEOUT_MS]. Null when there is no permission, location is off or no fix
+ * with an accuracy came: a QR alarm then stays a QR alarm.
  */
 suspend fun currentSpot(context: Context): Spot? {
     if (!hasLocationPermission(context)) return null
     val manager = context.getSystemService(LocationManager::class.java) ?: return null
     val provider = provider(manager) ?: return null
-    val location = withTimeoutOrNull(FIX_TIMEOUT_MS) {
-        suspendCancellableCoroutine<Location?> { cont ->
-            val cancel = CancellationSignal()
-            cont.invokeOnCancellation { cancel.cancel() }
-            try {
-                LocationManagerCompat.getCurrentLocation(manager, provider, cancel, ContextCompat.getMainExecutor(context)) {
-                    cont.resume(it)
-                }
-            } catch (e: SecurityException) {
-                // Permission revoked between the check and the request.
-                cont.resume(null)
-            }
-        }
+    var best: Location? = null
+    var waiting: CancellableContinuation<Unit>? = null
+    // Fixes arrive on the main thread, where the ringing screen's coroutine runs too.
+    val listener = LocationListenerCompat { fix ->
+        if (!fix.hasAccuracy()) return@LocationListenerCompat
+        val b = best
+        if (b == null || fix.accuracy < b.accuracy) best = fix
+        if (fix.accuracy <= SHARP_ENOUGH_M) waiting?.takeIf { it.isActive }?.resume(Unit)
     }
-    return location?.takeIf { it.hasAccuracy() }?.let { Spot(it.latitude, it.longitude, it.accuracy) }
+    try {
+        LocationManagerCompat.requestLocationUpdates(manager, provider, REQUEST, ContextCompat.getMainExecutor(context), listener)
+        withTimeoutOrNull(FIX_TIMEOUT_MS) { suspendCancellableCoroutine<Unit> { waiting = it } }
+    } catch (e: SecurityException) {
+        // Permission revoked between the check and the request.
+        return null
+    } finally {
+        LocationManagerCompat.removeUpdates(manager, listener)
+    }
+    return best?.let { Spot(it.latitude, it.longitude, it.accuracy) }
 }
 
 /** Fused where the platform has it (Wi-Fi works indoors at 7 am), else network, else GPS. */
