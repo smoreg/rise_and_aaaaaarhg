@@ -67,7 +67,7 @@ and the notification `ringing` exists without action buttons (`dumpsys notificat
 | C1 | Regular: tap the slider; drag halfway and release; drag to the end | Tap: nothing. Halfway: thumb springs back, still ringing. End: dismissed. |
 | C2 | Shake, level Aaaagh *(emu: `tools/emu/shake.sh 8 20`)* | Silent while shaking; ring resumes within ~1 s after shaking stops; progress ring drains when idle; a firm shake completes in ~6 s; "A little" is faster, "Earthquake" slower; hard shaking (g=30) is faster than gentle (g=12); walking-level motion (g=4) does not count. On completion: dismissed. |
 | C3 | Shake with a dead sensor *(phone without accelerometer, or skip)* | After 2 s without readings the task turns into furious tapping; slow taps never finish, ~8/s finish in ~15 s; silent while tapping. |
-| C4 | QR quiet walks *(emu: camera permission granted)* | Screen shows the camera and "Going to the code: 3 min of silence". Press: silence, countdown "Silence for 2:59 more". After 3 min: screams again, button says 2 min; then 1 min; then 1 min again. From the third press on, the small "Oh no! I lost my code!" appears. |
+| C4 | QR quiet walks *(emu: camera permission granted)* | Screen shows the camera and "Walking there: 3 min of silence". Press: silence, countdown "Silence for 2:59 more". After 3 min: screams again, button says 2 min; then 1 min; then 1 min again. From the third press on, the small "Oh no! I lost my code!" appears. |
 | C5 | Lost code | Turns into shake at level Aaaagh; completing dismisses. |
 | C6 | QR alarm with no codes registered | Editor shows the warning card with "Make a code"; the alarm still saves and rings. |
 | C7 | Wrong / right code *(phone)* | Wrong: red border and "Not your code" for 1.5 s, still ringing. Right: dismissed. Torch button toggles the flash. |
@@ -79,7 +79,12 @@ and the notification `ringing` exists without action buttons (`dumpsys notificat
 | Id | Case | Expected |
 |---|---|---|
 | D1 | Create and print a code | Name dialog (default "Bathroom"), code appears in the list as "Printed code", the print dialog opens with a page (QR, name, instructions) that fits the paper the system picked. |
-| D2 | "Use a barcode I already have" *(phone)* | Camera opens, scanning any barcode asks for a name; same barcode again → "already on the list". |
+| D2 | "Use a barcode I already have" *(phone)* | Camera opens; the first read shows the photo and "Read: DataMatrix" (or the format), then asks to look away and point again. Only the same text after a second's gap asks for a name. Another code on the package shows "That was another code". The list shows the photo and "Barcode · DataMatrix". Same barcode again → "already on the list". |
+| D2a | Real product code rings *(phone)* | QR alarm with only that barcode: the ringing screen shows its photo under "Look for:"; the same code stops it. Other codes of a different format on the package do not show "Not your code". |
+| D2b | Teach it a thing *(phone)* | 3 shots, "Check the room" while moving around, then point back: "Looks like it" rises; held for a second, it asks for a name. A plain thing that looks like the room ends in "It looks too much like everything around it". The list shows the first shot and "Thing". |
+| D2c | A thing stops an alarm *(phone)* | Point at the thing: "Recognising "…": n%" fills in about a second and the alarm stops. Pointing at the room does not fill it. |
+| D2d | Model cannot run *(emu on an Apple M4: SIGILL in XNNPACK)* | First "Teach it a thing" crashes the app once; after that it shows "Recognising things does not work on this phone". A QR alarm with only things turns into a shake within a few seconds; with codes too it keeps scanning codes. |
+| D2e | Stop a test ring | "Stop the test" under "Test ring" ends it at any step; the alarm is untouched. |
 | D3 | Delete a code | Removed. |
 | D4 | Delete the last code while a QR alarm is enabled | Blocked with the explanation. |
 | D5 | Print from the list later | Print dialog again with the same code. |
@@ -87,6 +92,7 @@ and the notification `ringing` exists without action buttons (`dumpsys notificat
 | D7 | Code place *(emu: `adb emu geo fix 44.7980 41.7010`)* | Alarm with the option rings, scan a code: the list shows "Place remembered" for it. Scanning it again elsewhere does not move the place. "Forget place" clears it; the next scan sets it again. |
 | D8 | Far from codes *(emu: `geo fix` 5 km away, e.g. `adb emu geo fix 44.7980 41.7460`)* | The alarm opens as QR, turns into a shake at level Aaaagh within ~30 s with "You are more than 1 km from your codes"; completing dismisses. Within 1 km, location off, no codes with a place, or no fix within 30 s: stays QR. |
 | D9 | Upgrade from a build without places (DB v3 → v4) | Alarms and codes survive; codes have no place; the option is off on every alarm. |
+| D10 | Upgrade from a build without photos (DB v4 → v5) | Alarms and codes survive; app-made codes show their QR as the picture, old barcodes a "?"; no things. |
 
 ## E. Health and settings
 

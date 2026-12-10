@@ -113,5 +113,15 @@
                 android:name="autoStoreLocales"
                 android:value="true" />
         </service>
+
+        <!-- MediaPipe sends usage statistics to Google through datatransport. With its only backend
+             unregistered, the uploader deletes those events instead of sending them. -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            android:exported="false">
+            <meta-data
+                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+                tools:node="remove" />
+        </service>
     </application>
 </manifest>

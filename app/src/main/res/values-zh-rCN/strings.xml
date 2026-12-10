@@ -5,7 +5,7 @@
     <string name="channel_upcoming">即将到来的闹钟</string>
     <string name="channel_gave_up">闹钟放弃了</string>
     <string name="notif_stop_phone">只能在手机上关闭</string>
-    <string name="notif_stop_qr">只能扫描你的二维码关闭</string>
+    <string name="notif_stop_qr">只能用你的码或物品关闭</string>
     <string name="notif_stop_mirror">只有在镜子里看到自己才会关闭</string>
     <string name="upcoming_title">%1$s 的闹钟</string>
     <string name="upcoming_dismiss_early">提前关闭</string>
@@ -25,7 +25,7 @@
     <string name="fix">修复</string>
     <string name="settings">设置</string>
 
-    <string name="qr_codes">二维码</string>
+    <string name="qr_codes">码和物品</string>
     <string name="new_alarm">新闹钟</string>
     <string name="edit_alarm">闹钟</string>
     <string name="no_alarms_title">没有闹钟。</string>
@@ -59,8 +59,8 @@
     <string name="how_to_stop">关闭方式</string>
     <string name="mode_button">普通</string>
     <string name="mode_button_desc">一直滑到底。点一下不算。</string>
-    <string name="mode_qr">二维码</string>
-    <string name="mode_qr_desc">扫描放在另一个房间的二维码，纸上或屏幕上都行。按钮给你安静时间走过去：先 %1$d 分钟，之后每次少一分钟，最少一分钟。没赶上，它会再次尖叫。</string>
+    <string name="mode_qr">码或物品</string>
+    <string name="mode_qr_desc">在另一个房间扫你的码或让相机看你的物品：打印的二维码、已有的条形码，或应用学会认出的物品。按钮给你安静时间走过去：先 %1$d 分钟，之后每次少一分钟，最少一分钟。没赶上，它会再次尖叫。</string>
     <string name="mode_shake">摇晃</string>
     <string name="mode_shake_desc">你摇的时候它安静，一停下又开始尖叫。摇得越用力，进度涨得越快。</string>
     <string name="mode_mirror">镜子</string>
@@ -74,7 +74,7 @@
     <string name="notif_stop_shake">只能摇晃手机关闭</string>
     <string name="quiet_minutes">走到二维码的安静时间：%1$d 分钟</string>
     <string name="quiet_minutes_mirror">走到镜子的安静时间：%1$d 分钟</string>
-    <string name="no_codes_warning">你还没有二维码。生成一个——打印出来或在另一块屏幕上打开。没有二维码，这个闹钟只能用“丢了二维码”的备用方式关闭。</string>
+    <string name="no_codes_warning">你还没有码或物品。生成一个码，或让应用记住一个物品。没有它们，这个闹钟只能用“丢了二维码”的备用方式关闭。</string>
     <string name="go_make_code">生成二维码</string>
 
     <string name="sound">声音</string>
@@ -131,7 +131,7 @@
     <string name="test">试响</string>
 
     <string name="wake_up">起床。</string>
-    <string name="go_scan">去扫你的二维码。</string>
+    <string name="go_scan">去找你的码或物品。</string>
     <string name="go_mirror">去照镜子。</string>
     <string name="tap_it">点。再快点。</string>
     <string name="sunrise_title">日出。</string>
@@ -140,14 +140,14 @@
     <string name="test_ring">试响。不会保存任何内容。</string>
     <string name="already_awake">已经醒了？关掉它</string>
     <string name="slide_to_wake">滑动起床</string>
-    <string name="point_at_code">把相机对准你的二维码</string>
+    <string name="point_at_code">把相机对准你的码或物品</string>
     <string name="mirror_hint">把屏幕朝向镜子，靠近到倒影里的二维码有手掌那么大</string>
     <string name="wrong_code">不是你的二维码</string>
     <string name="torch_on">打开手电筒</string>
     <string name="torch_off">关闭手电筒</string>
     <string name="camera_needed">扫描二维码需要相机。</string>
     <string name="allow_camera">允许使用相机</string>
-    <string name="going_to_code">我去扫码：安静 %1$d 分钟</string>
+    <string name="going_to_code">我这就去：安静 %1$d 分钟</string>
     <string name="going_to_mirror">我去照镜子：安静 %1$d 分钟</string>
     <string name="quiet_left">还能安静 %1$s。及时扫码。</string>
     <string name="lost_code">糟了！我的二维码丢了！</string>
@@ -159,8 +159,8 @@
         <item quantity="other">还剩 %d 次</item>
     </plurals>
 
-    <string name="qr_intro_title">把二维码放在必须走过去的地方。</string>
-    <string name="qr_intro">把二维码放在另一个房间：打印出来贴上，或者在笔记本电脑、平板上打开图片。任何一个二维码都能关掉二维码闹钟。</string>
+    <string name="qr_intro_title">把码放在必须走过去的地方。</string>
+    <string name="qr_intro">把码放在另一个房间，或用那里已有的条形码，或让应用记住一个不会挪动的物品。任何一个都能关掉二维码闹钟。</string>
     <string name="create_code">生成二维码</string>
     <string name="register_barcode">用我已有的条形码</string>
     <string name="scan_own_hint">扫描任何不会移动的条形码，比如洗发水瓶上的。</string>
@@ -219,4 +219,23 @@
     <string name="away_from_codes">你离二维码超过 1 公里。摇一摇就行。</string>
     <string name="code_placed">已记住位置</string>
     <string name="forget_place">忘记位置</string>
+    <string name="tag_thing">物品</string>
+    <string name="code_registered_as">条形码 · %1$s</string>
+    <string name="code_verify">检查：把相机移开，再对准同一个码。两次读到相同内容才会保存。</string>
+    <string name="code_read_as">读到：%1$s</string>
+    <string name="code_other">这是另一个码（%1$s）。请对准照片里的那个。</string>
+    <string name="start_over">重新开始</string>
+    <string name="add_thing">记住一个物品</string>
+    <string name="thing_shots">从不同角度拍下物品，让它填满方框：第 %1$d 张，共 %2$d 张</string>
+    <string name="take_shot">拍照</string>
+    <string name="thing_away">现在把相机对准别处——墙、洗手池、旁边的架子——然后按按钮。继续四处移动相机。</string>
+    <string name="check_away">检查背景</string>
+    <string name="thing_away_wait">继续在房间里移动相机…</string>
+    <string name="thing_back">现在再对准物品并保持不动。</string>
+    <string name="thing_like">相似度：%1$d%%</string>
+    <string name="thing_failed">它和周围的东西太像了。换一个更显眼的物品，或者拍得更近。</string>
+    <string name="thing_no_model">这部手机无法识别物品。请改用码。</string>
+    <string name="recognising">正在识别“%1$s”：%2$d%%</string>
+    <string name="look_for">找：</string>
+    <string name="stop_test">停止测试</string>
 </resources>

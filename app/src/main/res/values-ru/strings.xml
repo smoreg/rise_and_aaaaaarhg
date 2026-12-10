@@ -5,7 +5,7 @@
     <string name="channel_upcoming">Скорый будильник</string>
     <string name="channel_gave_up">Будильник сдался</string>
     <string name="notif_stop_phone">Выключается только на телефоне</string>
-    <string name="notif_stop_qr">Выключается только сканом твоего кода</string>
+    <string name="notif_stop_qr">Выключается только твоим кодом или предметом</string>
     <string name="notif_stop_mirror">Выключается, только когда увидит себя в зеркале</string>
     <string name="upcoming_title">Будильник в %1$s</string>
     <string name="upcoming_dismiss_early">Выключить заранее</string>
@@ -25,7 +25,7 @@
     <string name="fix">Исправить</string>
     <string name="settings">Настройки</string>
 
-    <string name="qr_codes">Коды</string>
+    <string name="qr_codes">Коды и предметы</string>
     <string name="new_alarm">Новый будильник</string>
     <string name="edit_alarm">Будильник</string>
     <string name="no_alarms_title">Будильников нет.</string>
@@ -71,8 +71,8 @@
     <string name="how_to_stop">Как выключать</string>
     <string name="mode_button">Обычный</string>
     <string name="mode_button_desc">Протащить слайдер до конца. Тапа мало.</string>
-    <string name="mode_qr">QR-код</string>
-    <string name="mode_qr_desc">Отсканируй свой код в другой комнате — на бумаге или на экране. Кнопка даёт тишину, чтобы дойти: сначала %1$d мин, потом каждый раз на минуту меньше, до одной. Не успел — снова орёт.</string>
+    <string name="mode_qr">Код или предмет</string>
+    <string name="mode_qr_desc">Отсканируй свой код или покажи свой предмет в другой комнате: распечатанный код, штрихкод, который уже есть, или предмет, который приложение научилось узнавать. Кнопка даёт тишину, чтобы дойти: сначала %1$d мин, потом каждый раз на минуту меньше, до одной. Не успел — снова орёт.</string>
     <string name="mode_shake">Тряска</string>
     <string name="mode_shake_desc">Пока трясёшь — молчит, остановился — снова орёт. Чем сильнее трясёшь, тем быстрее копится.</string>
     <string name="mode_mirror">Зеркало</string>
@@ -86,7 +86,7 @@
     <string name="notif_stop_shake">Выключается только тряской телефона</string>
     <string name="quiet_minutes">Тишина, чтобы дойти: %1$d мин</string>
     <string name="quiet_minutes_mirror">Тишина, чтобы дойти до зеркала: %1$d мин</string>
-    <string name="no_codes_warning">Кодов пока нет. Сделай код — распечатай или открой на другом экране. Без кода такой будильник выключится только через «потерял код».</string>
+    <string name="no_codes_warning">Кодов и предметов пока нет. Сделай код или запомни предмет. Без них такой будильник выключится только через «потерял код».</string>
     <string name="go_make_code">Сделать код</string>
 
     <string name="sound">Звук</string>
@@ -146,7 +146,7 @@
     <string name="test">Проверить</string>
 
     <string name="wake_up">Подъём.</string>
-    <string name="go_scan">Иди сканируй код.</string>
+    <string name="go_scan">Иди к своему коду или предмету.</string>
     <string name="go_mirror">Иди к зеркалу.</string>
     <string name="tap_it">Тыкай. Быстрее.</string>
     <string name="sunrise_title">Рассвет.</string>
@@ -155,14 +155,14 @@
     <string name="test_ring">Проверка. Ничего не сохраняется.</string>
     <string name="already_awake">Уже проснулся? Выключить</string>
     <string name="slide_to_wake">Сдвинь, чтобы встать</string>
-    <string name="point_at_code">Наведи камеру на свой код</string>
+    <string name="point_at_code">Наведи камеру на свой код или предмет</string>
     <string name="mirror_hint">Поверни экран к зеркалу — так близко, чтобы код в отражении был с ладонь</string>
     <string name="wrong_code">Не тот код</string>
     <string name="torch_on">Включить фонарик</string>
     <string name="torch_off">Выключить фонарик</string>
     <string name="camera_needed">Чтобы отсканировать код, нужна камера.</string>
     <string name="allow_camera">Разрешить камеру</string>
-    <string name="going_to_code">Иду к коду: %1$d мин тишины</string>
+    <string name="going_to_code">Иду туда: %1$d мин тишины</string>
     <string name="going_to_mirror">Иду к зеркалу: %1$d мин тишины</string>
     <string name="quiet_left">Тишина ещё %1$s. Успей отсканировать.</string>
     <string name="lost_code">О нет! Я потерял код!</string>
@@ -178,7 +178,7 @@
     </plurals>
 
     <string name="qr_intro_title">Повесь код туда, куда придётся дойти.</string>
-    <string name="qr_intro">Повесь код в другой комнате: распечатай и приклей или открой картинку на ноутбуке или планшете. Любой из этих кодов выключает QR-будильник.</string>
+    <string name="qr_intro">Повесь код в другой комнате, возьми штрихкод, который там уже есть, или научи приложение узнавать предмет, который никуда не денется. Любой из них выключает QR-будильник.</string>
     <string name="create_code">Создать код</string>
     <string name="register_barcode">Взять штрихкод, который уже есть</string>
     <string name="scan_own_hint">Отсканируй любой штрихкод, который никуда не денется, например на бутылке шампуня.</string>
@@ -237,4 +237,23 @@
     <string name="away_from_codes">Ты дальше километра от своих кодов — хватит тряски.</string>
     <string name="code_placed">Место запомнено</string>
     <string name="forget_place">Забыть место</string>
+    <string name="tag_thing">Предмет</string>
+    <string name="code_registered_as">Штрихкод · %1$s</string>
+    <string name="code_verify">Проверка: отведи камеру и наведи на этот же код ещё раз. Код сохранится, только если дважды прочитается одинаково.</string>
+    <string name="code_read_as">Прочитан: %1$s</string>
+    <string name="code_other">Это другой код (%1$s). Наведи на тот, что на фото.</string>
+    <string name="start_over">Заново</string>
+    <string name="add_thing">Запомнить предмет</string>
+    <string name="thing_shots">Сфотографируй предмет с разных сторон, чтобы он заполнял квадрат: %1$d из %2$d</string>
+    <string name="take_shot">Снять</string>
+    <string name="thing_away">Теперь наведи камеру в сторону — на стену, раковину, полку рядом — и нажми кнопку. Води камерой по сторонам.</string>
+    <string name="check_away">Проверить фон</string>
+    <string name="thing_away_wait">Води камерой по комнате…</string>
+    <string name="thing_back">Теперь снова наведи на предмет и держи.</string>
+    <string name="thing_like">Похоже: %1$d%%</string>
+    <string name="thing_failed">Предмет слишком похож на всё вокруг. Возьми что-нибудь поприметнее или сними ближе.</string>
+    <string name="thing_no_model">Распознавание предметов на этом телефоне не работает. Возьми код.</string>
+    <string name="recognising">Узнаю «%1$s»: %2$d%%</string>
+    <string name="look_for">Ищи:</string>
+    <string name="stop_test">Остановить тест</string>
 </resources>

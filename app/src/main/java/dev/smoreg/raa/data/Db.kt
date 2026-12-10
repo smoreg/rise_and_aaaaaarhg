@@ -54,7 +54,7 @@ interface QrDao {
     suspend fun delete(code: QrCode)
 }
 
-@Database(entities = [Alarm::class, QrCode::class], version = 4)
+@Database(entities = [Alarm::class, QrCode::class], version = 5)
 abstract class RaaDatabase : RoomDatabase() {
     abstract fun alarms(): AlarmDao
     abstract fun qrCodes(): QrDao
@@ -97,5 +97,16 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         db.execSQL("ALTER TABLE qr_codes ADD COLUMN lat REAL")
         db.execSQL("ALTER TABLE qr_codes ADD COLUMN lon REAL")
         db.execSQL("ALTER TABLE qr_codes ADD COLUMN accuracyM REAL")
+    }
+}
+
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE qr_codes ADD COLUMN format TEXT")
+        db.execSQL("ALTER TABLE qr_codes ADD COLUMN photo TEXT")
+        db.execSQL("ALTER TABLE qr_codes ADD COLUMN shots BLOB")
+        db.execSQL("ALTER TABLE qr_codes ADD COLUMN line REAL")
+        // Our own codes are QR; old barcodes stay unknown, so any read still counts as a wrong code for them.
+        db.execSQL("UPDATE qr_codes SET format = 'QR_CODE' WHERE generated = 1")
     }
 }

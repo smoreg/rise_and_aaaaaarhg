@@ -29,8 +29,10 @@ Images: `fastlane/metadata/android/en-US/images/` — `icon.png` 512×512, `feat
 - **Ads:** no ads.
 - **Data safety:** no data collected, no data shared. The Internet permission is used only to play
   the radio station the user picked and to search radio-browser.info by station name; nothing about
-  the user is sent or stored. No proprietary SDKs; barcodes are decoded on the device by ZXing and
-  frames are discarded. Location (optional, "Far from my codes — shake instead") is processed and
+  the user is sent or stored. No proprietary SDKs; barcodes are decoded on the device by ZXing,
+  things are recognised on the device by MediaPipe, and frames are discarded. The photo of a code or
+  thing the user adds stays on the device. MediaPipe's own usage statistics are switched off (its
+  datatransport backend is removed in the manifest), so the app still sends nothing. Location (optional, "Far from my codes — shake instead") is processed and
   kept on the device only, so it is not "collected" in the Data safety sense; foreground only, no
   background location.
 - **Content rating:** no violence, no user content, no sharing. The strobe light is the only
@@ -45,7 +47,7 @@ Images: `fastlane/metadata/android/en-US/images/` — `icon.png` 512×512, `feat
 | `USE_EXACT_ALARM` | Alarm clock app. Ringing at the exact minute the user set is the core function; every alarm is created by the user. |
 | `USE_FULL_SCREEN_INTENT` | Alarm clock: the ringing alarm must take over a locked screen so the user can dismiss it. |
 | `FOREGROUND_SERVICE_SYSTEM_EXEMPTED` | Keeps the user-set alarm playing sound, vibration and light while it rings, until the user dismisses it or the auto-stop fires. Only started by an exact alarm the user scheduled. For a radio alarm, also two minutes before the ring, to play the chosen station muted and check it works; if it does not, the alarm uses its melody. Video: record an alarm ringing on a locked phone and being dismissed. |
-| `CAMERA` | Scanning the user's own printed QR code to dismiss an alarm; on-device only. |
+| `CAMERA` | Scanning the user's own code, or recognising a thing the user taught the app, to dismiss an alarm; on-device only. |
 | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` (optional) | No declaration form: foreground only, while the ringing screen is shown. Asked when the user turns on "Far from my codes — shake instead". |
 | `SYSTEM_ALERT_WINDOW` (optional, asked in Alarm health) | Bring the ringing alarm screen forward while the phone is unlocked and in use; without it Android only shows a heads-up notification. |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (optional) | Alarm clock: battery optimisation can delay or kill the alarm; the app asks the user directly instead of sending them to the settings list. |

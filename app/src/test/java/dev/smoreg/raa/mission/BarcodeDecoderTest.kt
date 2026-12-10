@@ -16,7 +16,7 @@ class BarcodeDecoderTest {
 
     @Test fun readsOurQrPayload() {
         val payload = QrCode.newPayload()
-        assertEquals(payload, BarcodeDecoder().decode(frame(payload, BarcodeFormat.QR_CODE, 640, 480), 640, 480))
+        assertEquals(Scan(payload, BarcodeFormat.QR_CODE), BarcodeDecoder().decode(frame(payload, BarcodeFormat.QR_CODE, 640, 480), 640, 480))
     }
 
     @Test fun readsSidewaysBarcodeLikeAPortraitCameraSeesIt() {
@@ -26,7 +26,7 @@ class BarcodeDecoderTest {
         val level = frame("4006381333931", BarcodeFormat.EAN_13, h, w)
         val sideways = ByteArray(w * h)
         for (y in 0 until w) for (x in 0 until h) sideways[(h - 1 - x) * w + y] = level[y * h + x]
-        assertEquals("4006381333931", BarcodeDecoder().decode(sideways, w, h))
+        assertEquals(Scan("4006381333931", BarcodeFormat.EAN_13), BarcodeDecoder().decode(sideways, w, h))
     }
 
     @Test fun readsMirrorCodeInItsReflection() {
@@ -36,7 +36,24 @@ class BarcodeDecoderTest {
         val payload = MirrorCode.newPayload()
         val straight = frame(payload, BarcodeFormat.QR_CODE, w, h)
         val flipped = ByteArray(w * h) { i -> straight[(i / w) * w + (w - 1 - i % w)] }
-        assertEquals(payload, BarcodeDecoder().decode(flipped, w, h))
+        assertEquals(payload, BarcodeDecoder().decode(flipped, w, h)?.text)
+    }
+
+    @Test fun readsMarkingDataMatrixTheSameEveryTime() {
+        // A Chestny Znak code: GS1 DataMatrix, group separators between the fields.
+        val gs = '\u001d'
+        val text = "0104607012345678215Abc!d${gs}91EE10${gs}92dGVzdHRlc3R0ZXN0dGVzdHRlc3Q="
+        val image = frame(text, BarcodeFormat.DATA_MATRIX, 640, 480)
+        val first = BarcodeDecoder().decode(image, 640, 480)
+        assertEquals(BarcodeFormat.DATA_MATRIX, first?.format)
+        assertEquals(first, BarcodeDecoder().decode(image, 640, 480))
+    }
+
+    @Test fun shortItfAndCode39AreNotRead() {
+        // Neither has a real checksum: small print reads as them. ITF-14 on cartons still reads.
+        assertNull(BarcodeDecoder().decode(frame("123456", BarcodeFormat.ITF, 640, 480), 640, 480))
+        assertNull(BarcodeDecoder().decode(frame("CODE39", BarcodeFormat.CODE_39, 640, 480), 640, 480))
+        assertEquals(BarcodeFormat.ITF, BarcodeDecoder().decode(frame("10012345678902", BarcodeFormat.ITF, 640, 480), 640, 480)?.format)
     }
 
     @Test fun blankFrameIsNothing() {

@@ -7,21 +7,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -29,13 +27,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -44,7 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.smoreg.raa.R
 import dev.smoreg.raa.RaaApp
 import dev.smoreg.raa.data.QrCode
-import dev.smoreg.raa.mission.QrScanner
+import dev.smoreg.raa.data.TagPhotos
 import dev.smoreg.raa.ui.Hint
 import dev.smoreg.raa.ui.PrimaryButton
 import dev.smoreg.raa.ui.TopBar
@@ -55,10 +52,7 @@ import kotlinx.coroutines.launch
 
 private const val NAME_MAX = 40
 
-private sealed interface Naming {
-    data object Generated : Naming
-    data class Scanned(val payload: String) : Naming
-}
+private enum class Adding { CODE, THING }
 
 @Composable
 fun QrScreen(onBack: () -> Unit) {
@@ -67,40 +61,38 @@ fun QrScreen(onBack: () -> Unit) {
     val p = LocalPalette.current
     val scope = rememberCoroutineScope()
     val codes by remember { c.db.qrCodes().observeAll() }.collectAsStateWithLifecycle(initialValue = emptyList())
-    var naming by remember { mutableStateOf<Naming?>(null) }
-    var scanning by remember { mutableStateOf(false) }
+    var creating by remember { mutableStateOf(false) }
+    var adding by remember { mutableStateOf<Adding?>(null) }
+    var pending by remember { mutableStateOf<Adding?>(null) }
     var message by remember { mutableStateOf<Int?>(null) }
     val cameraAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        if (it) scanning = true else message = R.string.camera_needed
+        if (it) adding = pending else message = R.string.camera_needed
     }
-    BackHandler(enabled = scanning) { scanning = false }
+    BackHandler(enabled = adding != null) { adding = null }
 
-    fun startScan() {
+    fun startAdding(what: Adding) {
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-        if (granted) scanning = true else cameraAsk.launch(Manifest.permission.CAMERA)
+        if (granted) {
+            adding = what
+        } else {
+            pending = what
+            cameraAsk.launch(Manifest.permission.CAMERA)
+        }
     }
 
     Column(Modifier.fillMaxSize().background(p.paper).statusBarsPadding()) {
-        TopBar(stringResource(R.string.qr_codes), onBack = { if (scanning) scanning = false else onBack() })
+        TopBar(stringResource(R.string.qr_codes), onBack = { if (adding != null) adding = null else onBack() })
 
-        if (scanning) {
-            Column(Modifier.padding(20.dp)) {
-                Hint(stringResource(R.string.scan_own_hint))
-                Box(Modifier.fillMaxWidth().aspectRatio(1f).padding(top = 16.dp).clip(RoundedCornerShape(28.dp))) {
-                    QrScanner(
-                        onScan = { v ->
-                            if (scanning) {
-                                scanning = false
-                                if (codes.any { it.payload == v }) message = R.string.code_duplicate else naming = Naming.Scanned(v)
-                            }
-                        },
-                        torch = false,
-                        onUnavailable = { scanning = false },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+        when (adding) {
+            Adding.CODE -> {
+                AddCodeFlow(codes, onFinished = { adding = null })
+                return@Column
             }
-            return@Column
+            Adding.THING -> {
+                AddThingFlow(onFinished = { adding = null })
+                return@Column
+            }
+            null -> Unit
         }
 
         LazyColumn(
@@ -114,8 +106,13 @@ fun QrScreen(onBack: () -> Unit) {
             }
             items(codes, key = { it.id }) { code ->
                 Column(Modifier.fillMaxWidth().card()) {
-                    Text(code.name, style = Type.title, color = p.ink)
-                    Hint(stringResource(if (code.generated) R.string.code_generated else R.string.code_registered))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TagThumb(code, Modifier.size(64.dp))
+                        Column(Modifier.padding(start = 14.dp)) {
+                            Text(code.name, style = Type.title, color = p.ink)
+                            Hint(tagKind(code))
+                        }
+                    }
                     if (code.lat != null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Hint(stringResource(R.string.code_placed), Modifier.weight(1f))
@@ -133,7 +130,10 @@ fun QrScreen(onBack: () -> Unit) {
                             scope.launch {
                                 // The last code cannot go while a QR alarm depends on it.
                                 if (codes.size == 1 && c.db.alarms().enabledQrAlarms() > 0) message = R.string.last_code_blocked
-                                else c.db.qrCodes().delete(code)
+                                else {
+                                    c.db.qrCodes().delete(code)
+                                    TagPhotos.delete(context, code.photo)
+                                }
                             }
                         }) { Text(stringResource(R.string.delete), color = p.inkMuted) }
                     }
@@ -142,24 +142,17 @@ fun QrScreen(onBack: () -> Unit) {
         }
 
         Column(Modifier.navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            PrimaryButton(stringResource(R.string.create_code), { naming = Naming.Generated })
-            OutlinedButton(onClick = ::startScan, Modifier.fillMaxWidth().height(56.dp), shape = CircleShape) {
+            PrimaryButton(stringResource(R.string.create_code), { creating = true })
+            OutlinedButton(onClick = { startAdding(Adding.CODE) }, Modifier.fillMaxWidth().height(56.dp), shape = CircleShape) {
                 Text(stringResource(R.string.register_barcode), color = p.ink)
+            }
+            OutlinedButton(onClick = { startAdding(Adding.THING) }, Modifier.fillMaxWidth().height(56.dp), shape = CircleShape) {
+                Text(stringResource(R.string.add_thing), color = p.ink)
             }
         }
     }
 
-    when (val n = naming) {
-        Naming.Generated -> CreateCodeFlow(onDismiss = { naming = null })
-        is Naming.Scanned -> NameDialog(
-            onDismiss = { naming = null },
-            onSave = { name ->
-                naming = null
-                scope.launch { c.db.qrCodes().insert(QrCode(name = name, payload = n.payload, generated = false)) }
-            },
-        )
-        null -> Unit
-    }
+    if (creating) CreateCodeFlow(onDismiss = { creating = false })
     message?.let { m ->
         AlertDialog(
             onDismissRequest = { message = null },
@@ -183,7 +176,7 @@ fun CreateCodeFlow(onDismiss: () -> Unit, onCreated: (QrCode) -> Unit = {}) {
     if (code == null) {
         NameDialog(onDismiss = onDismiss, onSave = { name ->
             scope.launch {
-                val fresh = QrCode(name = name, payload = QrCode.newPayload(), generated = true)
+                val fresh = QrCode(name = name, payload = QrCode.newPayload(), generated = true, format = "QR_CODE")
                 val saved = fresh.copy(id = c.db.qrCodes().insert(fresh))
                 created = saved
                 onCreated(saved)
@@ -206,7 +199,7 @@ fun CreateCodeFlow(onDismiss: () -> Unit, onCreated: (QrCode) -> Unit = {}) {
 }
 
 @Composable
-private fun NameDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
+internal fun NameDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
     val fallback = stringResource(R.string.code_default_name)
     var name by remember { mutableStateOf("") }
     AlertDialog(

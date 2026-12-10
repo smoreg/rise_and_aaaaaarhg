@@ -21,7 +21,7 @@ If you set an alarm to play a radio station:
 | Permission | Why | What happens to the data |
 |---|---|---|
 | Internet, network state | Play the radio station you picked and search the station directory | See "Radio alarm" above. |
-| Camera | Scan the QR code or barcode that stops an alarm | Frames are decoded on the device (ZXing) and discarded immediately. Nothing is stored or transmitted. |
+| Camera | Scan the code, or recognise the thing, that stops an alarm | Frames are decoded (ZXing) and compared (an image model run on the phone by MediaPipe) on the device and discarded immediately. When you add a barcode or teach the app a thing, one photo of it is kept so you know what to look for, and a thing also keeps a short list of numbers describing its shots. They are stored on the phone only and deleted with the code. Nothing is transmitted. |
 | Location (optional) | Only for a QR alarm with "Far from my codes — shake instead": stop it with a shake when you are more than 1 km from every code | Asked for when you turn the option on. The phone reads its location once when such an alarm rings; the place where a code first stops an alarm is stored with that code. It never leaves the phone; "Forget place" on the codes screen deletes it. |
 | Notifications, full-screen intent | Show the ringing alarm over the lock screen | — |
 | Exact alarms, foreground service, wake lock, start at boot | Ring at the right minute, keep ringing, restore alarms after a reboot | — |
@@ -30,7 +30,10 @@ If you set an alarm to play a radio station:
 Motion sensors are read only while an alarm rings in Shake mode, to measure shaking. Readings are
 not stored.
 
-Alarms, the names of your codes (and, with the option above, their places) and settings are stored
+MediaPipe, the library that runs the image model, normally sends usage statistics to Google. The app
+switches that off: those statistics are deleted on the phone without being sent.
+
+Alarms, your codes and things (names, photos and, with the option above, places) and settings are stored
 only in the app's private storage on your phone. Uninstalling the app deletes them. If you pick your own sound file, the app keeps permission
 to read that one file and nothing else.
 

@@ -11,8 +11,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,20 +29,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -50,7 +52,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.zxing.common.BitMatrix
 import dev.smoreg.raa.R
 import dev.smoreg.raa.RaaApp
 import dev.smoreg.raa.alarm.Outcome
@@ -62,8 +63,11 @@ import dev.smoreg.raa.alarm.elapsed
 import dev.smoreg.raa.data.DismissMode
 import dev.smoreg.raa.data.LightMode
 import dev.smoreg.raa.data.ShakeLevel
+import dev.smoreg.raa.data.QrCode
+import dev.smoreg.raa.mission.LookDetector
 import dev.smoreg.raa.mission.MirrorCode
 import dev.smoreg.raa.mission.QrScanner
+import dev.smoreg.raa.mission.Scan
 import dev.smoreg.raa.mission.ShakeDetector
 import dev.smoreg.raa.mission.ShakeListener
 import dev.smoreg.raa.mission.Spot
@@ -71,8 +75,12 @@ import dev.smoreg.raa.mission.TapDetector
 import dev.smoreg.raa.mission.currentSpot
 import dev.smoreg.raa.mission.hasAccelerometer
 import dev.smoreg.raa.mission.isAway
+import dev.smoreg.raa.mission.likeness
 import dev.smoreg.raa.mission.spot
+import dev.smoreg.raa.mission.unpackShots
 import dev.smoreg.raa.ui.PrimaryButton
+import dev.smoreg.raa.ui.qr.QrImage
+import dev.smoreg.raa.ui.qr.TagThumb
 import dev.smoreg.raa.ui.Sky
 import dev.smoreg.raa.ui.SlideToConfirm
 import dev.smoreg.raa.ui.formatClock
@@ -93,6 +101,9 @@ private enum class Task { BUTTON, QR, MIRROR, SHAKE, TAP }
 private const val LOST_CODE_AFTER_QUIET_WALKS = 3
 private val LOST_CODE_SHAKE = ShakeLevel.AAAGH
 private const val WRONG_CODE_SHOWN_MS = 1500L
+private const val LOOK_FOR_MAX = 4
+/** Frames in a row without a look before the things count as lost. */
+private const val BLIND_FRAMES = 40
 /** No accelerometer readings for this long means the sensor is dead: fall back to tapping. */
 private const val SENSOR_SILENCE_MS = 2000L
 /** How long the alarm stays silent after the last shake or tap before it screams again. */
@@ -174,6 +185,10 @@ fun RingingScreen(s: RingSession) {
             }
             if (s.test) {
                 Text(stringResource(R.string.test_ring), Modifier.padding(top = 6.dp), color = text.copy(alpha = 0.8f))
+                // A test must always let go: its task may need a code that is not at hand.
+                TextButton(onClick = { Ringer.finish(Outcome.DISMISSED) }, contentPadding = PaddingValues(0.dp)) {
+                    Text(stringResource(R.string.stop_test), color = text, style = Type.title)
+                }
             }
             if (s.away && !s.lostCode) {
                 Text(stringResource(R.string.away_from_codes), Modifier.padding(top = 6.dp), color = text.copy(alpha = 0.8f))
@@ -253,21 +268,47 @@ private fun QrTask(s: RingSession, now: Long, here: Spot?, text: Color, onDone: 
     var torch by remember { mutableStateOf(false) }
     var wrongAt by remember { mutableLongStateOf(0L) }
     var checking by remember { mutableStateOf(false) }
+    var finished by remember { mutableStateOf(false) }
     val wrong = now - wrongAt < WRONG_CODE_SHOWN_MS
+    val tags by remember { c.db.qrCodes().observeAll() }.collectAsStateWithLifecycle(initialValue = null)
+    val things = remember(tags) { tags.orEmpty().filter { it.isThing }.map { it to unpackShots(it.shots!!) } }
+    // A read of a kind none of the codes is, is noise from the package, not a wrong code.
+    val formats = remember(tags) { tags.orEmpty().filter { !it.isThing }.map { it.format } }
+    val look = remember { LookDetector() }
+    var lookAt by remember { mutableLongStateOf(0L) }
+    var seeing by remember { mutableStateOf<QrCode?>(null) }
+    var lookProgress by remember { mutableFloatStateOf(0f) }
+    var blind by remember { mutableIntStateOf(0) }
 
-    fun check(value: String) {
-        if (checking) return
+    fun stop(payload: String) {
+        if (finished) return
+        finished = true
+        here?.let { h -> c.scope.launch { c.db.qrCodes().placeIfUnknown(payload, h.lat, h.lon, h.accuracyM) } }
+        onDone()
+    }
+
+    fun check(read: Scan) {
+        if (checking || finished) return
         checking = true
         scope.launch {
-            if (c.db.qrCodes().find(value) != null) {
-                here?.let { h -> c.scope.launch { c.db.qrCodes().placeIfUnknown(value, h.lat, h.lon, h.accuracyM) } }
-                onDone()
-            } else {
-                wrongAt = System.currentTimeMillis()
+            when {
+                c.db.qrCodes().find(read.text) != null -> stop(read.text)
+                null in formats || read.format.name in formats -> wrongAt = System.currentTimeMillis()
             }
             delay(800)
             checking = false
         }
+    }
+
+    fun see(frame: FloatArray) {
+        val (tag, margin) = things.map { (tag, shots) -> tag to likeness(frame, shots) - (tag.line ?: 1f) }.maxBy { it.second }
+        val t = elapsed()
+        // The first frame has no time behind it; a stall (camera hiccup) counts as at most 300 ms.
+        look.feed(margin >= 0, if (lookAt == 0L) 0 else (t - lookAt).coerceIn(0, 300))
+        lookAt = t
+        if (margin >= 0) seeing = tag
+        lookProgress = look.progress
+        if (look.done) stop(tag.payload)
     }
 
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
@@ -284,18 +325,37 @@ private fun QrTask(s: RingSession, now: Long, here: Spot?, text: Color, onDone: 
                     .border(3.dp, if (wrong) p.scream else p.dawn, RoundedCornerShape(28.dp)),
             ) {
                 QrScanner(
-                    onScan = ::check,
+                    onFrame = { f ->
+                        f.code?.let(::check)
+                        if (things.isNotEmpty()) {
+                            if (f.look != null) {
+                                blind = 0
+                                see(f.look)
+                            } else if (++blind >= BLIND_FRAMES && formats.isEmpty()) {
+                                // Only things to look for and the model will not run: like a lost code.
+                                Ringer.loseCode()
+                            }
+                        }
+                    },
                     torch = torch,
                     onUnavailable = { Ringer.loseCode() },
                     modifier = Modifier.fillMaxSize(),
+                    look = things.isNotEmpty(),
                 )
             }
+            val recognising = seeing
             Text(
-                stringResource(if (wrong) R.string.wrong_code else R.string.point_at_code),
+                when {
+                    wrong -> stringResource(R.string.wrong_code)
+                    lookProgress > 0f && recognising != null ->
+                        stringResource(R.string.recognising, recognising.name, (lookProgress * 100).toInt())
+                    else -> stringResource(R.string.point_at_code)
+                },
                 Modifier.padding(top = 10.dp),
                 color = text,
                 textAlign = TextAlign.Center,
             )
+            LookFor(tags.orEmpty(), text)
             TextButton(onClick = { torch = !torch }) {
                 Text(stringResource(if (torch) R.string.torch_off else R.string.torch_on), color = text)
             }
@@ -306,12 +366,21 @@ private fun QrTask(s: RingSession, now: Long, here: Spot?, text: Color, onDone: 
 
         QuietWalk(s, text, R.string.going_to_code)
 
-        val codes by remember { c.db.qrCodes().observeAll() }.collectAsStateWithLifecycle(initialValue = null)
-        if (s.quietCount >= LOST_CODE_AFTER_QUIET_WALKS || codes?.isEmpty() == true) {
+        if (s.quietCount >= LOST_CODE_AFTER_QUIET_WALKS || tags?.isEmpty() == true) {
             TextButton(onClick = { Ringer.loseCode() }, Modifier.padding(top = 4.dp)) {
                 Text(stringResource(R.string.lost_code), color = text.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
             }
         }
+    }
+}
+
+/** Photos of what stops the alarm, so a sleepy head knows which of the codes on a bottle to aim at. */
+@Composable
+private fun LookFor(tags: List<QrCode>, text: Color) {
+    if (tags.isEmpty()) return
+    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.look_for), color = text.copy(alpha = 0.8f))
+        tags.take(LOOK_FOR_MAX).forEach { TagThumb(it, Modifier.size(52.dp)) }
     }
 }
 
@@ -337,7 +406,7 @@ private fun MirrorTask(s: RingSession, text: Color, onDone: () -> Unit) {
                 onDispose { Ringer.setCamera(false) }
             }
             QrScanner(
-                onScan = { if (it == payload && !seen) seen = true.also { onDone() } },
+                onFrame = { f -> if (f.code?.text == payload && !seen) seen = true.also { onDone() } },
                 torch = false,
                 onUnavailable = { Ringer.loseCode() },
                 mirror = true,
@@ -368,17 +437,6 @@ private fun MirrorTask(s: RingSession, text: Color, onDone: () -> Unit) {
 
 private fun hasFrontCamera(context: android.content.Context) =
     context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FRONT)
-
-@Composable
-private fun QrImage(matrix: BitMatrix, modifier: Modifier) {
-    Canvas(modifier) {
-        val cell = size.minDimension / matrix.width
-        for (y in 0 until matrix.height) for (x in 0 until matrix.width) {
-            // A hair of overlap so no seams show between neighbouring dark modules.
-            if (matrix[x, y]) drawRect(Color.Black, Offset(x * cell, y * cell), Size(cell + 0.5f, cell + 0.5f))
-        }
-    }
-}
 
 /**
  * The button that buys silence to walk to the code, or how much of that silence is left. Keeps its

@@ -8,7 +8,7 @@
     <string name="channel_upcoming">Upcoming alarm</string>
     <string name="channel_gave_up">Alarm gave up</string>
     <string name="notif_stop_phone">Stops only on the phone</string>
-    <string name="notif_stop_qr">Stops only when you scan your code</string>
+    <string name="notif_stop_qr">Stops only with your code or thing</string>
     <string name="notif_stop_mirror">Stops only when it sees itself in a mirror</string>
     <string name="upcoming_title">Alarm at %1$s</string>
     <string name="upcoming_dismiss_early">Dismiss early</string>
@@ -29,7 +29,7 @@
     <string name="fix">Fix</string>
     <string name="settings">Settings</string>
 
-    <string name="qr_codes">Codes</string>
+    <string name="qr_codes">Codes and things</string>
     <string name="new_alarm">New alarm</string>
     <string name="edit_alarm">Alarm</string>
     <string name="no_alarms_title">No alarms.</string>
@@ -67,8 +67,8 @@
     <string name="how_to_stop">How it stops</string>
     <string name="mode_button">Regular</string>
     <string name="mode_button_desc">Slide all the way. A tap is not enough.</string>
-    <string name="mode_qr">QR code</string>
-    <string name="mode_qr_desc">Scan your code in another room, on paper or on a screen. The button buys silence to walk there: %1$d min, then a minute less each time, down to one. Miss it and it screams again.</string>
+    <string name="mode_qr">Code or thing</string>
+    <string name="mode_qr_desc">Scan your code or show your thing in another room: a printed code, a barcode you already have, or a thing the app learned to recognise. The button buys silence to walk there: %1$d min, then a minute less each time, down to one. Miss it and it screams again.</string>
     <string name="mode_shake">Shake</string>
     <string name="mode_shake_desc">Silent while you shake, screams again the moment you stop. The harder you shake, the faster it fills.</string>
     <string name="mode_mirror">Mirror</string>
@@ -82,7 +82,7 @@
     <string name="notif_stop_shake">Stops only when you shake the phone</string>
     <string name="quiet_minutes">Silence to reach the code: %1$d min</string>
     <string name="quiet_minutes_mirror">Silence to reach the mirror: %1$d min</string>
-    <string name="no_codes_warning">You have no codes yet. Make one — print it or open it on another screen. Without a code this alarm can only be stopped with the lost-code fallback.</string>
+    <string name="no_codes_warning">You have no codes or things yet. Make a code or teach it a thing. Without one this alarm can only be stopped with the lost-code fallback.</string>
     <string name="go_make_code">Make a code</string>
 
     <string name="sound">Sound</string>
@@ -141,7 +141,7 @@
     <string name="test">Test</string>
 
     <string name="wake_up">Wake up.</string>
-    <string name="go_scan">Go scan your code.</string>
+    <string name="go_scan">Go to your code or thing.</string>
     <string name="go_mirror">Go to the mirror.</string>
     <string name="tap_it">Tap. Faster.</string>
     <string name="sunrise_title">Sunrise.</string>
@@ -150,14 +150,14 @@
     <string name="test_ring">Test ring. Nothing is saved.</string>
     <string name="already_awake">Already awake? Stop it</string>
     <string name="slide_to_wake">Slide to wake up</string>
-    <string name="point_at_code">Point the camera at your code</string>
+    <string name="point_at_code">Point the camera at your code or thing</string>
     <string name="mirror_hint">Turn the screen to a mirror, close enough for the code to fill a palm in the reflection</string>
     <string name="wrong_code">Not your code</string>
     <string name="torch_on">Turn on the light</string>
     <string name="torch_off">Turn off the light</string>
     <string name="camera_needed">The camera is needed to scan your code.</string>
     <string name="allow_camera">Allow camera</string>
-    <string name="going_to_code">Going to the code: %1$d min of silence</string>
+    <string name="going_to_code">Walking there: %1$d min of silence</string>
     <string name="going_to_mirror">Going to the mirror: %1$d min of silence</string>
     <string name="quiet_left">Silence for %1$s more. Scan in time.</string>
     <string name="lost_code">Oh no! I lost my code!</string>
@@ -171,7 +171,7 @@
     </plurals>
 
     <string name="qr_intro_title">Put a code where you have to walk.</string>
-    <string name="qr_intro">Put a code in another room: print it and stick it up, or open the picture on a laptop or tablet. Any of these codes stops a QR alarm.</string>
+    <string name="qr_intro">Put a code in another room, take a barcode that is already there, or teach the app a thing that stays put. Any of these stops a QR alarm.</string>
     <string name="create_code">Create a code</string>
     <string name="register_barcode">Use a barcode I already have</string>
     <string name="scan_own_hint">Scan any barcode that stays put, like the one on your shampoo bottle.</string>
@@ -230,4 +230,23 @@
     <string name="away_from_codes">You are more than 1 km from your codes. A shake will do.</string>
     <string name="code_placed">Place remembered</string>
     <string name="forget_place">Forget place</string>
+    <string name="tag_thing">Thing</string>
+    <string name="code_registered_as">Barcode · %1$s</string>
+    <string name="code_verify">Check: look away, then point at the same code again. It is kept only if it reads the same twice.</string>
+    <string name="code_read_as">Read: %1$s</string>
+    <string name="code_other">That was another code (%1$s). Point at the one in the photo.</string>
+    <string name="start_over">Start over</string>
+    <string name="add_thing">Teach it a thing</string>
+    <string name="thing_shots">Photograph the thing from different sides, filling the square: %1$d of %2$d</string>
+    <string name="take_shot">Take a shot</string>
+    <string name="thing_away">Now point the camera elsewhere — the wall, the sink, the shelf next to it — and press the button. Keep moving it around.</string>
+    <string name="check_away">Check the room</string>
+    <string name="thing_away_wait">Keep moving the camera around the room…</string>
+    <string name="thing_back">Now point at the thing again and hold it.</string>
+    <string name="thing_like">Looks like it: %1$d%%</string>
+    <string name="thing_failed">It looks too much like everything around it. Try something more distinctive, or shoot it closer.</string>
+    <string name="thing_no_model">Recognising things does not work on this phone. Use a code instead.</string>
+    <string name="recognising">Recognising “%1$s”: %2$d%%</string>
+    <string name="look_for">Look for:</string>
+    <string name="stop_test">Stop the test</string>
 </resources>

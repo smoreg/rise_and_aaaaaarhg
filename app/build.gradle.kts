@@ -52,6 +52,8 @@ android {
     }
     androidResources {
         generateLocaleConfig = true
+        // MediaPipe maps the model straight from the APK.
+        noCompress += "tflite"
     }
 }
 
@@ -82,6 +84,7 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(libs.zxing.core)
+    implementation(libs.mediapipe.tasks.vision)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.exoplayer.hls)
     implementation(libs.kotlinx.coroutines.android)
