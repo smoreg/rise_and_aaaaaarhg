@@ -68,6 +68,7 @@ import dev.smoreg.raa.mission.LookDetector
 import dev.smoreg.raa.mission.MirrorCode
 import dev.smoreg.raa.mission.QrScanner
 import dev.smoreg.raa.mission.Scan
+import dev.smoreg.raa.mission.THING_LINE
 import dev.smoreg.raa.mission.ShakeDetector
 import dev.smoreg.raa.mission.ShakeListener
 import dev.smoreg.raa.mission.Spot
@@ -301,7 +302,7 @@ private fun QrTask(s: RingSession, now: Long, here: Spot?, text: Color, onDone: 
     }
 
     fun see(frame: FloatArray) {
-        val (tag, margin) = things.map { (tag, shots) -> tag to likeness(frame, shots) - (tag.line ?: 1f) }.maxBy { it.second }
+        val (tag, margin) = things.map { (tag, shots) -> tag to likeness(frame, shots) - (tag.line ?: THING_LINE) }.maxBy { it.second }
         val t = elapsed()
         // The first frame has no time behind it; a stall (camera hiccup) counts as at most 300 ms.
         look.feed(margin >= 0, if (lookAt == 0L) 0 else (t - lookAt).coerceIn(0, 300))

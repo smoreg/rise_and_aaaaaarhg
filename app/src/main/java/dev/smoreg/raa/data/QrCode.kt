@@ -26,7 +26,7 @@ data class QrCode(
     val photo: String? = null,
     /** Embeddings of the shots of a thing, packed. */
     val shots: ByteArray? = null,
-    /** Likeness above which a camera frame counts as the thing; measured for this thing when it was added. */
+    /** Likeness from which a camera frame counts as the thing, see THING_LINE. */
     val line: Float? = null,
 ) {
     val isThing get() = shots != null

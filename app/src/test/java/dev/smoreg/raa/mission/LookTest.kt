@@ -3,7 +3,6 @@ package dev.smoreg.raa.mission
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -26,14 +25,6 @@ class LookTest {
         val back = unpackShots(packShots(shots))
         assertEquals(2, back.size)
         shots.zip(back).forEach { (a, b) -> assertArrayEquals(a, b, 0f) }
-    }
-
-    @Test fun lineSitsBelowTheMiddle() {
-        assertEquals(0.5f + 0.3f * 0.4f, lineBetween(elsewhere = 0.5f, itself = 0.8f)!!, 1e-6f)
-    }
-
-    @Test fun thingLikeEverythingElseIsRefused() {
-        assertNull(lineBetween(elsewhere = 0.7f, itself = 0.75f))
     }
 
     @Test fun aSecondOfSteadyLookingIsNeeded() {

@@ -8,7 +8,7 @@
     <string name="channel_upcoming">Upcoming alarm</string>
     <string name="channel_gave_up">Alarm gave up</string>
     <string name="notif_stop_phone">Stops only on the phone</string>
-    <string name="notif_stop_qr">Stops only with your code or thing</string>
+    <string name="notif_stop_qr">Stop it with your code or thing</string>
     <string name="notif_stop_mirror">Stops only when it sees itself in a mirror</string>
     <string name="upcoming_title">Alarm at %1$s</string>
     <string name="upcoming_dismiss_early">Dismiss early</string>
@@ -16,7 +16,7 @@
     <string name="gave_up_text">It rang until the auto-stop limit and nobody came.</string>
 
     <string name="start_failed_title">Your alarm could not start</string>
-    <string name="start_failed_text">Android refused to start it. Open the app and fix the orange dots.</string>
+    <string name="start_failed_text">Android blocked it. Open the app and fix the orange dots.</string>
 
     <string name="back">Back</string>
     <string name="save">Save</string>
@@ -68,11 +68,11 @@
     <string name="mode_button">Regular</string>
     <string name="mode_button_desc">Slide all the way. A tap is not enough.</string>
     <string name="mode_qr">Code or thing</string>
-    <string name="mode_qr_desc">Scan your code or show your thing in another room: a printed code, a barcode you already have, or a thing the app learned to recognise. The button buys silence to walk there: %1$d min, then a minute less each time, down to one. Miss it and it screams again.</string>
+    <string name="mode_qr_desc">Code or thing in another room. %1$d min to get there, then less.</string>
     <string name="mode_shake">Shake</string>
-    <string name="mode_shake_desc">Silent while you shake, screams again the moment you stop. The harder you shake, the faster it fills.</string>
+    <string name="mode_shake_desc">Shake and it\'s quiet. Stop and it screams.</string>
     <string name="mode_mirror">Mirror</string>
-    <string name="mode_mirror_desc">Go to a mirror and turn the screen to it: the front camera has to see the code on the screen in the reflection. A new code every time, nothing to print. The button buys silence to walk there: %1$d min, then a minute less each time, down to one.</string>
+    <string name="mode_mirror_desc">Show the screen to a mirror. %1$d min to get there, then less.</string>
     <string name="shake_level">How much shaking</string>
     <string name="shake_light">A little</string>
     <string name="shake_aaagh">Aaaagh</string>
@@ -82,7 +82,7 @@
     <string name="notif_stop_shake">Stops only when you shake the phone</string>
     <string name="quiet_minutes">Silence to reach the code: %1$d min</string>
     <string name="quiet_minutes_mirror">Silence to reach the mirror: %1$d min</string>
-    <string name="no_codes_warning">You have no codes or things yet. Make a code or teach it a thing. Without one this alarm can only be stopped with the lost-code fallback.</string>
+    <string name="no_codes_warning">No codes or things yet.</string>
     <string name="go_make_code">Make a code</string>
 
     <string name="sound">Sound</string>
@@ -98,7 +98,7 @@
     <string name="radio_check_notice">Checking the radio for your alarm</string>
     <string name="radio_switch">Radio instead of the melody</string>
     <string name="radio_pick">Choose a station</string>
-    <string name="radio_hint">Two minutes before the alarm the station starts silently, to check that it plays. If it does not answer or stutters, the melody below plays instead.</string>
+    <string name="radio_hint">Checked silently 2 min before. If it fails, the melody below plays.</string>
     <string name="radio_fallback">If the radio does not play</string>
     <string name="radio_search">Station name</string>
     <string name="radio_search_go">Search</string>
@@ -123,12 +123,12 @@
     <string name="light_sunrise">Sunrise</string>
     <string name="light_strobe">Strobe</string>
     <string name="sunrise_minutes">Light starts %1$d min before the sound</string>
-    <string name="sunrise_hint">The screen glows slowly from deep red to warm white; the flashlight brightens too where the phone allows it. Leave the phone face up.</string>
-    <string name="strobe_hint">Flashlight and screen flash while it rings. Leave the phone face up.</string>
+    <string name="sunrise_hint">The screen slowly lights up. Leave the phone face up.</string>
+    <string name="strobe_hint">Flash and screen blink. Leave the phone face up.</string>
     <string name="strobe_warning_title">Flashing light</string>
-    <string name="strobe_warning_text">The strobe flashes twice a second. Do not use it if you or anyone in the room has photosensitive epilepsy.</string>
+    <string name="strobe_warning_text">Flashes twice a second. Not for anyone with photosensitive epilepsy.</string>
     <string name="strobe_enable">Use strobe</string>
-    <string name="nothing_wakes_you">No sound, no light, no vibration: this alarm will not wake anyone.</string>
+    <string name="nothing_wakes_you">No sound, light or vibration: it won\'t wake anyone.</string>
 
     <string name="snooze">Snooze</string>
     <string name="snooze_off">Off</string>
@@ -151,7 +151,7 @@
     <string name="already_awake">Already awake? Stop it</string>
     <string name="slide_to_wake">Slide to wake up</string>
     <string name="point_at_code">Point the camera at your code or thing</string>
-    <string name="mirror_hint">Turn the screen to a mirror, close enough for the code to fill a palm in the reflection</string>
+    <string name="mirror_hint">Hold the screen close to the mirror</string>
     <string name="wrong_code">Not your code</string>
     <string name="torch_on">Turn on the light</string>
     <string name="torch_off">Turn off the light</string>
@@ -170,26 +170,26 @@
         <item quantity="other">%d left</item>
     </plurals>
 
-    <string name="qr_intro_title">Put a code where you have to walk.</string>
-    <string name="qr_intro">Put a code in another room, take a barcode that is already there, or teach the app a thing that stays put. Any of these stops a QR alarm.</string>
+    <string name="qr_intro_title">Put it far from bed.</string>
+    <string name="qr_intro">Printed code, barcode or thing.</string>
     <string name="create_code">Create a code</string>
     <string name="register_barcode">Use a barcode I already have</string>
-    <string name="scan_own_hint">Scan any barcode that stays put, like the one on your shampoo bottle.</string>
+    <string name="scan_own_hint">Point at a barcode.</string>
     <string name="code_generated">Code from the app</string>
     <string name="code_registered">Existing barcode</string>
     <string name="share_code">Share</string>
     <string name="code_put_up_title">How will you put it up?</string>
-    <string name="code_put_up_text">Print it, or send the picture to a laptop or tablet and leave it open in another room.</string>
+    <string name="code_put_up_text">Print it or open it on a screen in another room.</string>
     <string name="print">Print</string>
     <string name="code_name_title">Where will it hang?</string>
     <string name="code_default_name">Bathroom</string>
     <string name="code_duplicate">This code is already on the list.</string>
-    <string name="last_code_blocked">This is your last code and a QR alarm is on. Switch the alarm to another mode first.</string>
+    <string name="last_code_blocked">Last code, and a QR alarm is on. Change its mode first.</string>
     <string name="print_instructions">Scan this code to stop your alarm. Keep it far from the bed.</string>
 
     <string name="onboarding_title">Let\'s make sure it rings.</string>
     <string name="health_title">Alarm health</string>
-    <string name="health_intro">Phones love to silence apps to save battery. Each orange dot is a way your alarm could stay quiet.</string>
+    <string name="health_intro">Each orange dot can keep your alarm silent.</string>
     <string name="h_notifications">Notifications</string>
     <string name="h_notifications_text">Without them Android hides the alarm screen.</string>
     <string name="h_fullscreen">Full-screen alarm</string>
@@ -197,24 +197,24 @@
     <string name="h_exact">Exact alarms</string>
     <string name="h_exact_text">Without it Android may ring minutes late.</string>
     <string name="h_battery">No battery limits</string>
-    <string name="h_battery_text">Battery saving can kill the alarm before it rings. Pick \"Don\'t optimize\" or \"Unrestricted\".</string>
+    <string name="h_battery_text">Battery saving can kill the alarm. Pick “Unrestricted”.</string>
     <string name="h_overlay">Show over other apps</string>
-    <string name="h_overlay_text">While you are using the phone, Android only lets the alarm take the screen with this permission. Without it you get a small banner to tap.</string>
+    <string name="h_overlay_text">Without it, while you use the phone, you only get a small banner.</string>
     <string name="h_vendor">Phone maker\'s restrictions</string>
-    <string name="h_vendor_text">Many phones add their own switches on top of Android. On the app page allow everything you find: autostart, show on lock screen, pop-up windows in the background, no battery restrictions. The phone cannot tell us, so mark it yourself.</string>
+    <string name="h_vendor_text">On the app page allow everything: autostart, lock screen, pop-ups, battery. Then tick it.</string>
     <string name="h_vendor_guide">Guide for this phone</string>
     <string name="h_vendor_done">Done</string>
     <string name="h_vendor_undo">Not done yet</string>
     <string name="h_camera">Camera</string>
     <string name="h_camera_text">For QR codes. Better to allow it now than half asleep.</string>
-    <string name="h_watch_text">The alarm notification has no buttons, so a watch can show it but cannot stop it.</string>
+    <string name="h_watch_text">No buttons on the notification: a watch can\'t stop it.</string>
     <string name="onboarding_done">Done, let me in</string>
 
     <string name="auto_stop">Stop on its own after</string>
     <string name="never">Never</string>
-    <string name="auto_stop_hint">So it does not scream all day while you are away. You get a notification when it gives up.</string>
+    <string name="auto_stop_hint">In case you\'re away. You\'ll get a notification.</string>
     <string name="upcoming_notice">Notice two hours before</string>
-    <string name="upcoming_notice_hint">With a button to dismiss early. Stopping early still takes the alarm\'s task.</string>
+    <string name="upcoming_notice_hint">With an early stop. The task still applies.</string>
     <string name="theme">Theme</string>
     <string name="theme_dark">Night</string>
     <string name="theme_light">Day</string>
@@ -225,27 +225,24 @@
     <string name="source_code">Source code on GitHub</string>
     <string name="about_text">Version %1$s. Free software under the GNU GPL v3. No ads, no tracking, no internet access.\n© 2026 Kirill Semenchenko. Font: Unbounded, SIL Open Font License.</string>
     <string name="away_switch">Far from my codes — shake instead</string>
-    <string name="away_hint">More than 1 km from every code, this alarm stops with a shake. A code\'s place is where it first stops an alarm. Location is checked once when the alarm rings and never leaves the phone.</string>
+    <string name="away_hint">Over 1 km from your codes: shake instead. Location stays on the phone.</string>
     <string name="away_no_location">No access to location: this alarm stays a plain QR alarm.</string>
     <string name="away_from_codes">You are more than 1 km from your codes. A shake will do.</string>
     <string name="code_placed">Place remembered</string>
     <string name="forget_place">Forget place</string>
     <string name="tag_thing">Thing</string>
     <string name="code_registered_as">Barcode · %1$s</string>
-    <string name="code_verify">Check: look away, then point at the same code again. It is kept only if it reads the same twice.</string>
+    <string name="code_verify">Look away, then point again.</string>
     <string name="code_read_as">Read: %1$s</string>
-    <string name="code_other">That was another code (%1$s). Point at the one in the photo.</string>
+    <string name="code_other">Another code (%1$s)</string>
     <string name="start_over">Start over</string>
     <string name="add_thing">Teach it a thing</string>
-    <string name="thing_shots">Photograph the thing from different sides, filling the square: %1$d of %2$d</string>
+    <string name="thing_shots">Shot %1$d of %2$d, from different sides</string>
     <string name="take_shot">Take a shot</string>
-    <string name="thing_away">Now point the camera elsewhere — the wall, the sink, the shelf next to it — and press the button. Keep moving it around.</string>
-    <string name="check_away">Check the room</string>
-    <string name="thing_away_wait">Keep moving the camera around the room…</string>
-    <string name="thing_back">Now point at the thing again and hold it.</string>
+    <string name="thing_back">Point at it again and hold</string>
     <string name="thing_like">Looks like it: %1$d%%</string>
-    <string name="thing_failed">It looks too much like everything around it. Try something more distinctive, or shoot it closer.</string>
-    <string name="thing_no_model">Recognising things does not work on this phone. Use a code instead.</string>
+    <string name="thing_failed">Can\'t recognise it. Shoot closer.</string>
+    <string name="thing_no_model">Things don\'t work on this phone.</string>
     <string name="recognising">Recognising “%1$s”: %2$d%%</string>
     <string name="look_for">Look for:</string>
     <string name="stop_test">Stop the test</string>

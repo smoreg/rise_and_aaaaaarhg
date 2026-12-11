@@ -37,18 +37,8 @@ fun unpackShots(bytes: ByteArray): List<FloatArray> {
     return List(count) { FloatArray(size) { buffer.float } }
 }
 
-/**
- * Where to draw the line for one thing, from how alike the rest of the room looked ([elsewhere],
- * the highest likeness seen while pointing away) and how alike the thing itself looked ([itself]).
- * Null when the two are too close to tell apart. The line sits below the middle: a dark bathroom at
- * 7 am makes the thing look less like its daytime shots, not more like anything else.
- */
-fun lineBetween(elsewhere: Float, itself: Float): Float? =
-    if (itself - elsewhere < MIN_GAP) null else elsewhere + (itself - elsewhere) * LINE_AT
-
-/** Below this gap a thing looks too much like everything else to stop an alarm. */
-const val MIN_GAP = 0.08f
-private const val LINE_AT = 0.4f
+/** Likeness from which a camera frame counts as the thing. Measured on a phone: the thing itself 75–90%. */
+const val THING_LINE = 0.75f
 
 /**
  * Fills while frames look like the thing and drains when they stop, so a glance in passing does

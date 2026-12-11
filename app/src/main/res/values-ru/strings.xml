@@ -5,7 +5,7 @@
     <string name="channel_upcoming">Скорый будильник</string>
     <string name="channel_gave_up">Будильник сдался</string>
     <string name="notif_stop_phone">Выключается только на телефоне</string>
-    <string name="notif_stop_qr">Выключается только твоим кодом или предметом</string>
+    <string name="notif_stop_qr">Выключи кодом или предметом</string>
     <string name="notif_stop_mirror">Выключается, только когда увидит себя в зеркале</string>
     <string name="upcoming_title">Будильник в %1$s</string>
     <string name="upcoming_dismiss_early">Выключить заранее</string>
@@ -13,7 +13,7 @@
     <string name="gave_up_text">Звонил до лимита автостопа, никто не пришёл.</string>
 
     <string name="start_failed_title">Будильник не смог запуститься</string>
-    <string name="start_failed_text">Android не дал его запустить. Открой приложение и исправь оранжевые точки.</string>
+    <string name="start_failed_text">Android не дал запустить. Открой приложение, исправь оранжевые точки.</string>
 
     <string name="back">Назад</string>
     <string name="save">Сохранить</string>
@@ -72,11 +72,11 @@
     <string name="mode_button">Обычный</string>
     <string name="mode_button_desc">Протащить слайдер до конца. Тапа мало.</string>
     <string name="mode_qr">Код или предмет</string>
-    <string name="mode_qr_desc">Отсканируй свой код или покажи свой предмет в другой комнате: распечатанный код, штрихкод, который уже есть, или предмет, который приложение научилось узнавать. Кнопка даёт тишину, чтобы дойти: сначала %1$d мин, потом каждый раз на минуту меньше, до одной. Не успел — снова орёт.</string>
+    <string name="mode_qr_desc">Код или предмет в другой комнате. %1$d мин дойти, потом меньше.</string>
     <string name="mode_shake">Тряска</string>
-    <string name="mode_shake_desc">Пока трясёшь — молчит, остановился — снова орёт. Чем сильнее трясёшь, тем быстрее копится.</string>
+    <string name="mode_shake_desc">Трясёшь — молчит. Перестал — орёт.</string>
     <string name="mode_mirror">Зеркало</string>
-    <string name="mode_mirror_desc">Дойди до зеркала и поверни к нему экран: фронтальная камера должна увидеть в отражении код с экрана. Код каждый раз новый, печатать ничего не надо. Кнопка даёт тишину, чтобы дойти: сначала %1$d мин, потом каждый раз на минуту меньше, до одной.</string>
+    <string name="mode_mirror_desc">Покажи экран зеркалу. %1$d мин дойти, потом меньше.</string>
     <string name="shake_level">Сколько трясти</string>
     <string name="shake_light">Чуть</string>
     <string name="shake_aaagh">Аааагх</string>
@@ -86,7 +86,7 @@
     <string name="notif_stop_shake">Выключается только тряской телефона</string>
     <string name="quiet_minutes">Тишина, чтобы дойти: %1$d мин</string>
     <string name="quiet_minutes_mirror">Тишина, чтобы дойти до зеркала: %1$d мин</string>
-    <string name="no_codes_warning">Кодов и предметов пока нет. Сделай код или запомни предмет. Без них такой будильник выключится только через «потерял код».</string>
+    <string name="no_codes_warning">Пока нет кодов и предметов.</string>
     <string name="go_make_code">Сделать код</string>
 
     <string name="sound">Звук</string>
@@ -101,7 +101,7 @@
     <string name="radio_check_notice">Проверяю радио для будильника</string>
     <string name="radio_switch">Радио вместо мелодии</string>
     <string name="radio_pick">Выбрать станцию</string>
-    <string name="radio_hint">За две минуты до будильника станция беззвучно включается, чтобы проверить, что она играет. Если не отвечает или заикается, вместо неё играет мелодия ниже.</string>
+    <string name="radio_hint">Проверяется беззвучно за 2 мин. Не играет — будет мелодия ниже.</string>
     <string name="radio_fallback">Если радио не заиграет</string>
     <string name="radio_search">Название станции</string>
     <string name="radio_search_go">Найти</string>
@@ -126,12 +126,12 @@
     <string name="light_sunrise">Рассвет</string>
     <string name="light_strobe">Стробоскоп</string>
     <string name="sunrise_minutes">Свет за %1$d мин до звука</string>
-    <string name="sunrise_hint">Экран медленно разгорается от тёмно-красного к тёплому белому, фонарик — тоже, если телефон умеет менять его яркость. Положи телефон экраном вверх.</string>
-    <string name="strobe_hint">Фонарик и экран мигают, пока звонит. Положи телефон экраном вверх.</string>
+    <string name="sunrise_hint">Экран медленно светлеет. Положи телефон экраном вверх.</string>
+    <string name="strobe_hint">Мигают вспышка и экран. Положи телефон экраном вверх.</string>
     <string name="strobe_warning_title">Мигающий свет</string>
-    <string name="strobe_warning_text">Стробоскоп мигает два раза в секунду. Не включай его, если у тебя или у кого-то в комнате светочувствительная эпилепсия.</string>
+    <string name="strobe_warning_text">Мигает дважды в секунду. Не для светочувствительной эпилепсии.</string>
     <string name="strobe_enable">Включить строб</string>
-    <string name="nothing_wakes_you">Ни звука, ни света, ни вибрации: такой будильник никого не разбудит.</string>
+    <string name="nothing_wakes_you">Ни звука, ни света, ни вибрации — никого не разбудит.</string>
 
     <string name="snooze">Отложить</string>
     <string name="snooze_off">Нельзя</string>
@@ -156,7 +156,7 @@
     <string name="already_awake">Уже проснулся? Выключить</string>
     <string name="slide_to_wake">Сдвинь, чтобы встать</string>
     <string name="point_at_code">Наведи камеру на свой код или предмет</string>
-    <string name="mirror_hint">Поверни экран к зеркалу — так близко, чтобы код в отражении был с ладонь</string>
+    <string name="mirror_hint">Поднеси экран к зеркалу</string>
     <string name="wrong_code">Не тот код</string>
     <string name="torch_on">Включить фонарик</string>
     <string name="torch_off">Выключить фонарик</string>
@@ -177,26 +177,26 @@
         <item quantity="other">осталось %d раза</item>
     </plurals>
 
-    <string name="qr_intro_title">Повесь код туда, куда придётся дойти.</string>
-    <string name="qr_intro">Повесь код в другой комнате, возьми штрихкод, который там уже есть, или научи приложение узнавать предмет, который никуда не денется. Любой из них выключает QR-будильник.</string>
+    <string name="qr_intro_title">Подальше от кровати.</string>
+    <string name="qr_intro">Распечатанный код, штрихкод или предмет.</string>
     <string name="create_code">Создать код</string>
     <string name="register_barcode">Взять штрихкод, который уже есть</string>
-    <string name="scan_own_hint">Отсканируй любой штрихкод, который никуда не денется, например на бутылке шампуня.</string>
+    <string name="scan_own_hint">Наведи на штрихкод.</string>
     <string name="code_generated">Код из приложения</string>
     <string name="code_registered">Свой штрихкод</string>
     <string name="share_code">Поделиться</string>
     <string name="code_put_up_title">Как повесишь?</string>
-    <string name="code_put_up_text">Распечатай или отправь картинку на ноутбук или планшет и оставь открытой в другой комнате.</string>
+    <string name="code_put_up_text">Распечатай или открой на экране в другой комнате.</string>
     <string name="print">Печать</string>
     <string name="code_name_title">Где он будет висеть?</string>
     <string name="code_default_name">Ванная</string>
     <string name="code_duplicate">Этот код уже в списке.</string>
-    <string name="last_code_blocked">Это последний код, а QR-будильник включён. Сначала переключи будильник на другой режим.</string>
+    <string name="last_code_blocked">Последний код, а QR-будильник включён. Сначала смени ему режим.</string>
     <string name="print_instructions">Отсканируй этот код, чтобы выключить будильник. Держи его подальше от кровати.</string>
 
     <string name="onboarding_title">Убедимся, что он зазвонит.</string>
     <string name="health_title">Здоровье будильника</string>
-    <string name="health_intro">Телефоны любят глушить приложения ради батареи. Каждая оранжевая точка — способ, которым будильник может промолчать.</string>
+    <string name="health_intro">Каждая оранжевая точка может заглушить будильник.</string>
     <string name="h_notifications">Уведомления</string>
     <string name="h_notifications_text">Без них Android прячет экран будильника.</string>
     <string name="h_fullscreen">Будильник на весь экран</string>
@@ -204,24 +204,24 @@
     <string name="h_exact">Точные будильники</string>
     <string name="h_exact_text">Без этого Android может прозвонить на несколько минут позже.</string>
     <string name="h_battery">Без ограничений батареи</string>
-    <string name="h_battery_text">Экономия батареи может убить будильник до звонка. Выбери «Не оптимизировать» или «Без ограничений».</string>
+    <string name="h_battery_text">Экономия батареи может убить будильник. Выбери «Без ограничений».</string>
     <string name="h_overlay">Поверх других приложений</string>
-    <string name="h_overlay_text">Пока ты пользуешься телефоном, Android даёт будильнику занять экран только с этим разрешением. Без него придёт лишь маленькая плашка, по которой нужно нажать.</string>
+    <string name="h_overlay_text">Без этого, пока ты в телефоне, будет только маленькая плашка.</string>
     <string name="h_vendor">Ограничения производителя</string>
-    <string name="h_vendor_text">Многие телефоны добавляют поверх Android свои переключатели. На странице приложения разреши всё, что найдёшь: автозапуск, показ на экране блокировки, всплывающие окна в фоне, работу без ограничений батареи. Проверить это телефон нам не даёт, поэтому отметь сам.</string>
+    <string name="h_vendor_text">На странице приложения разреши всё: автозапуск, экран блокировки, окна, батарею. Потом отметь.</string>
     <string name="h_vendor_guide">Инструкция для этого телефона</string>
     <string name="h_vendor_done">Сделал</string>
     <string name="h_vendor_undo">Ещё не сделал</string>
     <string name="h_camera">Камера</string>
     <string name="h_camera_text">Для QR-кодов. Лучше разрешить сейчас, чем в полусне.</string>
-    <string name="h_watch_text">У уведомления будильника нет кнопок: часы его покажут, но выключить не смогут.</string>
+    <string name="h_watch_text">У уведомления нет кнопок — часами не выключить.</string>
     <string name="onboarding_done">Готово, пусти</string>
 
     <string name="auto_stop">Сам замолчит через</string>
     <string name="never">Никогда</string>
-    <string name="auto_stop_hint">Чтобы не орал весь день, пока тебя нет дома. Когда сдастся, придёт уведомление.</string>
+    <string name="auto_stop_hint">Если тебя нет дома. Потом придёт уведомление.</string>
     <string name="upcoming_notice">Напоминание за два часа</string>
-    <string name="upcoming_notice_hint">С кнопкой «выключить заранее». Заранее тоже придётся выполнить задание будильника.</string>
+    <string name="upcoming_notice_hint">С кнопкой «выключить заранее». Задание всё равно нужно.</string>
     <string name="theme">Тема</string>
     <string name="theme_dark">Ночь</string>
     <string name="theme_light">День</string>
@@ -232,27 +232,24 @@
     <string name="source_code">Исходный код на GitHub</string>
     <string name="about_text">Версия %1$s. Свободная программа под GNU GPL v3. Без рекламы, без трекинга, без доступа в интернет.\n© 2026 Kirill Semenchenko. Шрифт: Unbounded, SIL Open Font License.</string>
     <string name="away_switch">Далеко от кодов — тряской</string>
-    <string name="away_hint">Дальше 1 км от всех кодов будильник выключается тряской. Место кода — там, где он впервые выключил будильник. Геопозицию телефон смотрит один раз, когда звонит будильник, и никуда не отправляет.</string>
+    <string name="away_hint">Дальше 1 км от кодов — тряской. Геопозиция не покидает телефон.</string>
     <string name="away_no_location">Нет доступа к геопозиции — будильник останется обычным QR.</string>
     <string name="away_from_codes">Ты дальше километра от своих кодов — хватит тряски.</string>
     <string name="code_placed">Место запомнено</string>
     <string name="forget_place">Забыть место</string>
     <string name="tag_thing">Предмет</string>
     <string name="code_registered_as">Штрихкод · %1$s</string>
-    <string name="code_verify">Проверка: отведи камеру и наведи на этот же код ещё раз. Код сохранится, только если дважды прочитается одинаково.</string>
+    <string name="code_verify">Отведи камеру и наведи снова.</string>
     <string name="code_read_as">Прочитан: %1$s</string>
-    <string name="code_other">Это другой код (%1$s). Наведи на тот, что на фото.</string>
+    <string name="code_other">Другой код (%1$s)</string>
     <string name="start_over">Заново</string>
     <string name="add_thing">Запомнить предмет</string>
-    <string name="thing_shots">Сфотографируй предмет с разных сторон, чтобы он заполнял квадрат: %1$d из %2$d</string>
+    <string name="thing_shots">Снимок %1$d из %2$d, с разных сторон</string>
     <string name="take_shot">Снять</string>
-    <string name="thing_away">Теперь наведи камеру в сторону — на стену, раковину, полку рядом — и нажми кнопку. Води камерой по сторонам.</string>
-    <string name="check_away">Проверить фон</string>
-    <string name="thing_away_wait">Води камерой по комнате…</string>
-    <string name="thing_back">Теперь снова наведи на предмет и держи.</string>
+    <string name="thing_back">Наведи ещё раз и держи</string>
     <string name="thing_like">Похоже: %1$d%%</string>
-    <string name="thing_failed">Предмет слишком похож на всё вокруг. Возьми что-нибудь поприметнее или сними ближе.</string>
-    <string name="thing_no_model">Распознавание предметов на этом телефоне не работает. Возьми код.</string>
+    <string name="thing_failed">Не узнаю. Сними ближе.</string>
+    <string name="thing_no_model">На этом телефоне предметы не работают.</string>
     <string name="recognising">Узнаю «%1$s»: %2$d%%</string>
     <string name="look_for">Ищи:</string>
     <string name="stop_test">Остановить тест</string>

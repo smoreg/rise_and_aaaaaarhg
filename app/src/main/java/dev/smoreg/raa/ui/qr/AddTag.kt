@@ -39,11 +39,11 @@ import dev.smoreg.raa.R
 import dev.smoreg.raa.RaaApp
 import dev.smoreg.raa.data.QrCode
 import dev.smoreg.raa.data.TagPhotos
-import dev.smoreg.raa.mission.MIN_GAP
+import dev.smoreg.raa.mission.LookDetector
 import dev.smoreg.raa.mission.QrScanner
 import dev.smoreg.raa.mission.Scan
+import dev.smoreg.raa.mission.THING_LINE
 import dev.smoreg.raa.mission.likeness
-import dev.smoreg.raa.mission.lineBetween
 import dev.smoreg.raa.mission.packShots
 import dev.smoreg.raa.ui.Hint
 import dev.smoreg.raa.ui.PrimaryButton
@@ -127,19 +127,16 @@ fun AddCodeFlow(existing: List<QrCode>, onFinished: () -> Unit) {
     }
 }
 
-private enum class ThingStage { SHOTS, AWAY, BACK, FAILED, NAMING }
+private enum class ThingStage { SHOTS, BACK, FAILED, NAMING }
 
 private const val SHOTS = 3
-private const val AWAY_MS = 2000L
-private const val BACK_HOLD_MS = 1000L
 private const val BACK_TIMEOUT_MS = 20_000L
 /** Frames without a look this long in a row mean the model does not run on this phone. */
 private const val NO_LOOK_FRAMES = 40
 
 /**
- * Teaches the app a thing: [SHOTS] photos from different sides, then how alike the rest of the
- * room looks (pointing away), then the thing again. Its own line is drawn between the two; a thing
- * the camera cannot tell from the room is refused rather than saved to fail at 7 am.
+ * Teaches the app a thing: [SHOTS] photos from different sides, then the thing has to be recognised
+ * the way a ringing alarm recognises it ([THING_LINE] held for a second) before it is saved.
  */
 @Composable
 fun AddThingFlow(onFinished: () -> Unit) {
@@ -149,28 +146,24 @@ fun AddThingFlow(onFinished: () -> Unit) {
     val shots = remember { mutableStateListOf<Pair<FloatArray, Bitmap>>() }
     var stage by remember { mutableStateOf(ThingStage.SHOTS) }
     var shutter by remember { mutableStateOf(false) }
-    var sampling by remember { mutableStateOf(false) }
     var stageStart by remember { mutableLongStateOf(0L) }
-    var elsewhere by remember { mutableFloatStateOf(0f) }
-    var streakStart by remember { mutableLongStateOf(0L) }
-    val streak = remember { mutableStateListOf<Float>() }
-    var line by remember { mutableFloatStateOf(0f) }
+    var lastFrame by remember { mutableLongStateOf(0L) }
+    var detector by remember { mutableStateOf(LookDetector()) }
+    var progress by remember { mutableFloatStateOf(0f) }
     var current by remember { mutableFloatStateOf(0f) }
     var noLook by remember { mutableIntStateOf(0) }
 
     fun restart() {
         shots.clear()
         stage = ThingStage.SHOTS
-        sampling = false
-        elsewhere = 0f
-        streak.clear()
+        detector = LookDetector()
+        progress = 0f
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
         Hint(
             when (stage) {
                 ThingStage.SHOTS -> stringResource(R.string.thing_shots, shots.size + 1, SHOTS)
-                ThingStage.AWAY -> stringResource(if (sampling) R.string.thing_away_wait else R.string.thing_away)
                 ThingStage.BACK, ThingStage.NAMING -> stringResource(R.string.thing_back)
                 ThingStage.FAILED -> stringResource(if (noLook >= NO_LOOK_FRAMES) R.string.thing_no_model else R.string.thing_failed)
             },
@@ -186,36 +179,25 @@ fun AddThingFlow(onFinished: () -> Unit) {
                             return@QrScanner
                         }
                         noLook = 0
-                        val refs = shots.map { it.first }
                         when (stage) {
                             ThingStage.SHOTS -> if (shutter && frame.picture != null) {
                                 shutter = false
                                 shots.add(look to frame.picture)
-                                if (shots.size == SHOTS) stage = ThingStage.AWAY
-                            }
-                            ThingStage.AWAY -> if (sampling) {
-                                current = likeness(look, refs)
-                                elsewhere = maxOf(elsewhere, current)
-                                if (now - stageStart >= AWAY_MS) {
+                                if (shots.size == SHOTS) {
                                     stage = ThingStage.BACK
                                     stageStart = now
+                                    lastFrame = 0L
                                 }
                             }
                             ThingStage.BACK -> {
-                                current = likeness(look, refs)
-                                if (current >= elsewhere + MIN_GAP) {
-                                    if (streak.isEmpty()) streakStart = now
-                                    streak.add(current)
-                                    if (now - streakStart >= BACK_HOLD_MS) {
-                                        lineBetween(elsewhere, streak.sorted()[streak.size / 2])?.let {
-                                            line = it
-                                            stage = ThingStage.NAMING
-                                        }
-                                    }
-                                } else {
-                                    streak.clear()
+                                current = likeness(look, shots.map { it.first })
+                                detector.feed(current >= THING_LINE, if (lastFrame == 0L) 0 else (now - lastFrame).coerceIn(0, 300))
+                                lastFrame = now
+                                progress = detector.progress
+                                when {
+                                    detector.done -> stage = ThingStage.NAMING
+                                    now - stageStart >= BACK_TIMEOUT_MS -> stage = ThingStage.FAILED
                                 }
-                                if (stage == ThingStage.BACK && now - stageStart >= BACK_TIMEOUT_MS) stage = ThingStage.FAILED
                             }
                             else -> Unit
                         }
@@ -237,19 +219,9 @@ fun AddThingFlow(onFinished: () -> Unit) {
         }
         when (stage) {
             ThingStage.SHOTS -> PrimaryButton(stringResource(R.string.take_shot), { shutter = true }, Modifier.padding(top = 12.dp))
-            ThingStage.AWAY -> if (!sampling) {
-                PrimaryButton(stringResource(R.string.check_away), {
-                    sampling = true
-                    stageStart = SystemClock.elapsedRealtime()
-                }, Modifier.padding(top = 12.dp))
-            }
             ThingStage.BACK -> {
                 Hint(stringResource(R.string.thing_like, (current * 100).toInt()), Modifier.padding(top = 12.dp))
-                LinearProgressIndicator(
-                    progress = { ((current - elsewhere) / MIN_GAP).coerceIn(0f, 1f) },
-                    Modifier.fillMaxWidth().padding(top = 6.dp),
-                    color = p.dawn,
-                )
+                LinearProgressIndicator(progress = { progress }, Modifier.fillMaxWidth().padding(top = 6.dp), color = p.dawn)
             }
             else -> Unit
         }
@@ -269,7 +241,7 @@ fun AddThingFlow(onFinished: () -> Unit) {
                         generated = false,
                         photo = photo,
                         shots = packShots(shots.map { it.first }),
-                        line = line,
+                        line = THING_LINE,
                     ),
                 )
                 onFinished()
