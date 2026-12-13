@@ -25,7 +25,7 @@
     <string name="fix">Исправить</string>
     <string name="settings">Настройки</string>
 
-    <string name="qr_codes">Коды и предметы</string>
+    <string name="qr_codes">Коды</string>
     <string name="new_alarm">Новый будильник</string>
     <string name="edit_alarm">Будильник</string>
     <string name="no_alarms_title">Будильников нет.</string>

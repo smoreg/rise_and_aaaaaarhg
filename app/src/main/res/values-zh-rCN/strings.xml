@@ -25,7 +25,7 @@
     <string name="fix">修复</string>
     <string name="settings">设置</string>
 
-    <string name="qr_codes">码和物品</string>
+    <string name="qr_codes">码</string>
     <string name="new_alarm">新闹钟</string>
     <string name="edit_alarm">闹钟</string>
     <string name="no_alarms_title">没有闹钟。</string>

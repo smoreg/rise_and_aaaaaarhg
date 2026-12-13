@@ -29,7 +29,7 @@
     <string name="fix">Fix</string>
     <string name="settings">Settings</string>
 
-    <string name="qr_codes">Codes and things</string>
+    <string name="qr_codes">Codes</string>
     <string name="new_alarm">New alarm</string>
     <string name="edit_alarm">Alarm</string>
     <string name="no_alarms_title">No alarms.</string>

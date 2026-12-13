@@ -25,7 +25,7 @@
     <string name="fix">Arreglar</string>
     <string name="settings">Ajustes</string>
 
-    <string name="qr_codes">Códigos y objetos</string>
+    <string name="qr_codes">Códigos</string>
     <string name="new_alarm">Nueva alarma</string>
     <string name="edit_alarm">Alarma</string>
     <string name="no_alarms_title">No hay alarmas.</string>
