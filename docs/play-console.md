@@ -6,13 +6,20 @@ permissions change.
 ## Build
 
 ```sh
-RAA_STORE_FILE=/path/to/upload.jks tools/release.sh   # tests, lint, signed AAB
+RAA_STORE_FILE=/path/to/signing.jks tools/release.sh   # tests, lint, signed APKs and AAB
 ```
 
-Upload key: a PKCS12 keystore with alias `upload`; where it lives is kept outside this repo.
-Enrol in **Play App Signing**; Google keeps the app signing key, we keep only the upload key.
-Back the keystore up somewhere other than this laptop: a lost upload key can be reset through
-Play support, but it takes days.
+**One signing key for every channel** (GitHub, F-Droid, Play), so a phone can update from any of them
+without losing its alarms: a PKCS12 keystore with alias `upload`; where it lives is kept outside this
+repo. Certificate SHA-256:
+`7E:21:C7:FE:37:55:24:05:2E:D8:DA:E9:A2:7F:B2:7C:F2:36:A8:82:9C:C9:27:65:D9:54:7C:94:F2:E2:B6:CA`
+
+When creating the app in the Console, before the first open test or production release, change the
+**Play App Signing** default ("Google generates the key") and upload this key with the PEPK tool.
+Then make a separate upload key for Play and sign the AAB with that one.
+
+Back the keystore up somewhere other than this laptop: if it is lost, the app can never be updated
+outside Play.
 
 ## Store listing
 
@@ -54,9 +61,9 @@ Images: `fastlane/metadata/android/en-US/images/` — `icon.png` 512×512, `feat
 
 ## Before each release
 
-- Raise `versionCode` and `versionName` in `app/build.gradle.kts`; Play rejects a code it has seen.
+- Raise `versionCode` by 10 and `versionName` in `app/build.gradle.kts`; the last digit is the ABI.
 - Tag the commit `vX.Y.Z`.
-- Add `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt` for every locale.
+- Rewrite `fastlane/metadata/android/<locale>/changelogs/default.txt` for every locale.
 
 ## Assets and licences
 

@@ -1,9 +1,18 @@
+import com.android.build.api.variant.FilterConfiguration.FilterType.ABI
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
+
+// arm64 is the highest, so a 64-bit phone prefers it over the 32-bit APK.
+val abiCodes = mapOf("x86_64" to 1, "armeabi-v7a" to 2, "arm64-v8a" to 3)
+
+// -PabiSplits=arm64-v8a,armeabi-v7a builds one APK per ABI, for GitHub and F-Droid.
+// Off by default: Play splits the App Bundle itself.
+val abiSplits = providers.gradleProperty("abiSplits").orNull?.split(",").orEmpty()
 
 android {
     namespace = "dev.smoreg.raa"
@@ -13,12 +22,13 @@ android {
         applicationId = "dev.smoreg.raa"
         minSdk = 26
         targetSdk = 36
-        // Bump both by hand for every Play upload; versionCode must only ever grow.
-        versionCode = 1
+        // Bump both by hand for every release. versionCode grows in tens: the last digit is the ABI
+        // of a split APK (see abiCodes), 0 is the App Bundle.
+        versionCode = 10
         versionName = "0.1.0"
     }
 
-    // Upload key lives outside the repo; tools/release.sh fills these from the keystore file and Keychain.
+    // The signing key lives outside the repo; tools/release.sh fills these from the keystore file and Keychain.
     val storeFilePath = System.getenv("RAA_STORE_FILE")
     signingConfigs {
         if (storeFilePath != null) {
@@ -40,6 +50,21 @@ android {
         }
     }
 
+    splits {
+        abi {
+            isEnable = abiSplits.isNotEmpty()
+            reset()
+            include(*abiSplits.toTypedArray())
+            isUniversalApk = false
+        }
+    }
+
+    // AGP's dependency list is encrypted for Google; F-Droid rejects APKs that carry it.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -55,6 +80,21 @@ android {
         // MediaPipe maps the model straight from the APK.
         noCompress += "tflite"
     }
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val abi = output.filters.find { it.filterType == ABI }?.identifier ?: return@forEach
+            output.versionCode.set(output.versionCode.get() + abiCodes.getValue(abi))
+        }
+    }
+}
+
+// The baseline profile comes out different on every build, and F-Droid keeps our signature only if
+// its own build matches the APK byte for byte.
+if (abiSplits.isNotEmpty()) {
+    tasks.configureEach { if ("ArtProfile" in name) enabled = false }
 }
 
 ksp {

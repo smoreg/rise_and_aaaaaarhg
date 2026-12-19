@@ -18,7 +18,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 Testing: `docs/test-plan.md` is the manual/emulator test plan, `tools/emu/` the adb helpers it
 uses, `docs/test-report-2026-09-28.md` the latest run.
 
-Release: `RAA_STORE_FILE=/path/to/upload.jks tools/release.sh` builds the signed App Bundle. Store listing texts live in
+Release: `RAA_STORE_FILE=/path/to/signing.jks tools/release.sh` builds the signed APKs (one per ABI,
+reproducible) and the App Bundle. Store listing texts live in
 `fastlane/metadata/android/`, the Play Console answers in [docs/play-console.md](docs/play-console.md).
 
 ## How ringing works
